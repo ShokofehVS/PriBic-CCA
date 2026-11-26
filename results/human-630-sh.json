@@ -1,0 +1,4430 @@
+{
+ "args": {
+  "dataset": "human",
+  "delta": 630.0,
+  "k": 100,
+  "malicious": false,
+  "seed": 0,
+  "out": "results/human-630-sh.json"
+ },
+ "delta": 630.0,
+ "shape": [
+  4026,
+  96
+ ],
+ "plain_time": 8.76829767000163,
+ "nets": {
+  "lan": [
+   1000000000.0,
+   0.00025
+  ],
+  "wan": [
+   100000000.0,
+   0.025
+  ]
+ },
+ "sizes": [
+  [
+   42,
+   58
+  ],
+  [
+   102,
+   34
+  ],
+  [
+   53,
+   37
+  ],
+  [
+   141,
+   21
+  ],
+  [
+   37,
+   29
+  ],
+  [
+   58,
+   24
+  ],
+  [
+   85,
+   20
+  ],
+  [
+   31,
+   26
+  ],
+  [
+   76,
+   19
+  ],
+  [
+   23,
+   23
+  ],
+  [
+   71,
+   17
+  ],
+  [
+   30,
+   20
+  ],
+  [
+   53,
+   17
+  ],
+  [
+   29,
+   19
+  ],
+  [
+   27,
+   19
+  ],
+  [
+   34,
+   18
+  ],
+  [
+   68,
+   15
+  ],
+  [
+   33,
+   16
+  ],
+  [
+   18,
+   21
+  ],
+  [
+   63,
+   14
+  ],
+  [
+   15,
+   17
+  ],
+  [
+   26,
+   15
+  ],
+  [
+   33,
+   19
+  ],
+  [
+   50,
+   13
+  ],
+  [
+   47,
+   17
+  ],
+  [
+   41,
+   13
+  ],
+  [
+   29,
+   15
+  ],
+  [
+   6,
+   61
+  ],
+  [
+   40,
+   15
+  ],
+  [
+   29,
+   12
+  ],
+  [
+   16,
+   18
+  ],
+  [
+   19,
+   20
+  ],
+  [
+   31,
+   16
+  ],
+  [
+   27,
+   13
+  ],
+  [
+   24,
+   14
+  ],
+  [
+   27,
+   14
+  ],
+  [
+   32,
+   12
+  ],
+  [
+   22,
+   16
+  ],
+  [
+   18,
+   13
+  ],
+  [
+   15,
+   18
+  ],
+  [
+   30,
+   15
+  ],
+  [
+   26,
+   15
+  ],
+  [
+   49,
+   12
+  ],
+  [
+   29,
+   15
+  ],
+  [
+   26,
+   11
+  ],
+  [
+   22,
+   13
+  ],
+  [
+   26,
+   12
+  ],
+  [
+   43,
+   15
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   25,
+   13
+  ],
+  [
+   24,
+   12
+  ],
+  [
+   26,
+   9
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   37,
+   11
+  ],
+  [
+   14,
+   13
+  ],
+  [
+   41,
+   9
+  ],
+  [
+   40,
+   9
+  ],
+  [
+   13,
+   12
+  ],
+  [
+   15,
+   13
+  ],
+  [
+   40,
+   15
+  ],
+  [
+   12,
+   10
+  ],
+  [
+   63,
+   12
+  ],
+  [
+   29,
+   9
+  ],
+  [
+   10,
+   15
+  ],
+  [
+   76,
+   9
+  ],
+  [
+   11,
+   11
+  ],
+  [
+   54,
+   9
+  ],
+  [
+   10,
+   18
+  ],
+  [
+   25,
+   10
+  ],
+  [
+   6,
+   11
+  ],
+  [
+   23,
+   11
+  ],
+  [
+   44,
+   10
+  ],
+  [
+   61,
+   8
+  ],
+  [
+   11,
+   10
+  ],
+  [
+   35,
+   9
+  ],
+  [
+   37,
+   9
+  ],
+  [
+   23,
+   12
+  ],
+  [
+   17,
+   11
+  ],
+  [
+   14,
+   10
+  ],
+  [
+   16,
+   11
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   12,
+   17
+  ],
+  [
+   11,
+   13
+  ],
+  [
+   40,
+   6
+  ],
+  [
+   27,
+   8
+  ],
+  [
+   14,
+   10
+  ],
+  [
+   4,
+   58
+  ],
+  [
+   8,
+   10
+  ],
+  [
+   13,
+   9
+  ],
+  [
+   17,
+   10
+  ],
+  [
+   11,
+   10
+  ],
+  [
+   16,
+   13
+  ],
+  [
+   12,
+   10
+  ],
+  [
+   42,
+   9
+  ],
+  [
+   13,
+   10
+  ],
+  [
+   21,
+   7
+  ],
+  [
+   14,
+   10
+  ],
+  [
+   13,
+   10
+  ],
+  [
+   138,
+   6
+  ],
+  [
+   24,
+   9
+  ]
+ ],
+ "trace": [
+  {
+   "k": 1,
+   "times": {
+    "multiple": 1.2141908599878661,
+    "single": 2.989321966015268,
+    "addition": 0.3700895350193605
+   },
+   "dealer": 1.6230978239909746,
+   "online": {
+    "rounds": 1144,
+    "bytes": 3483760,
+    "comm_0": 0.29582656,
+    "comm_1": 28.698265600000003
+   },
+   "offline": {
+    "rounds": 682,
+    "bytes": 117012672
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 115,
+     "bytes": 1697008
+    },
+    "single": {
+     "rounds": 1013,
+     "bytes": 665280
+    },
+    "addition": {
+     "rounds": 16,
+     "bytes": 1121472
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 2,
+   "times": {
+    "multiple": 2.2901371810003184,
+    "single": 10.018019587092567,
+    "addition": 0.832894105988089
+   },
+   "dealer": 2.702272556954995,
+   "online": {
+    "rounds": 3808,
+    "bytes": 8952616,
+    "comm_0": 0.977241088,
+    "comm_1": 95.45241088
+   },
+   "offline": {
+    "rounds": 2306,
+    "bytes": 240736032
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 225,
+     "bytes": 3531240
+    },
+    "single": {
+     "rounds": 3543,
+     "bytes": 2617696
+    },
+    "addition": {
+     "rounds": 40,
+     "bytes": 2803680
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 3,
+   "times": {
+    "multiple": 3.231877639016602,
+    "single": 17.917430159053765,
+    "addition": 1.1958369839703664
+   },
+   "dealer": 4.454559805919416,
+   "online": {
+    "rounds": 6745,
+    "bytes": 13914576,
+    "comm_0": 1.72547368,
+    "comm_1": 169.0172368
+   },
+   "offline": {
+    "rounds": 4100,
+    "bytes": 352403040
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 325,
+     "bytes": 5357584
+    },
+    "single": {
+     "rounds": 6364,
+     "bytes": 4631840
+    },
+    "addition": {
+     "rounds": 56,
+     "bytes": 3925152
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 4,
+   "times": {
+    "multiple": 4.340042072988581,
+    "single": 30.27398369606817,
+    "addition": 1.46535921090981
+   },
+   "dealer": 6.251812624977902,
+   "online": {
+    "rounds": 11382,
+    "bytes": 20524224,
+    "comm_0": 2.903338464,
+    "comm_1": 285.12838464000004
+   },
+   "offline": {
+    "rounds": 6946,
+    "bytes": 499562112
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 430,
+     "bytes": 7291776
+    },
+    "single": {
+     "rounds": 10880,
+     "bytes": 8185824
+    },
+    "addition": {
+     "rounds": 72,
+     "bytes": 5046624
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 5,
+   "times": {
+    "multiple": 5.825428248965181,
+    "single": 36.912739417050034,
+    "addition": 1.778573177929502
+   },
+   "dealer": 7.458375958027318,
+   "online": {
+    "rounds": 13972,
+    "bytes": 25066416,
+    "comm_0": 3.563644032,
+    "comm_1": 350.00644032
+   },
+   "offline": {
+    "rounds": 8506,
+    "bytes": 602583936
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 595,
+     "bytes": 9313960
+    },
+    "single": {
+     "rounds": 13289,
+     "bytes": 9584360
+    },
+    "addition": {
+     "rounds": 88,
+     "bytes": 6168096
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 6,
+   "times": {
+    "multiple": 7.027440842008218,
+    "single": 48.193993840017356,
+    "addition": 2.093010908924043
+   },
+   "dealer": 8.779388421040494,
+   "online": {
+    "rounds": 18125,
+    "bytes": 31027624,
+    "comm_0": 4.61868648,
+    "comm_1": 453.9993648
+   },
+   "offline": {
+    "rounds": 11048,
+    "bytes": 735757728
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 710,
+     "bytes": 11253184
+    },
+    "single": {
+     "rounds": 17311,
+     "bytes": 12484872
+    },
+    "addition": {
+     "rounds": 104,
+     "bytes": 7289568
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 7,
+   "times": {
+    "multiple": 8.3469004650251,
+    "single": 60.59361033607274,
+    "addition": 2.373624180909246
+   },
+   "dealer": 10.650014449027367,
+   "online": {
+    "rounds": 22570,
+    "bytes": 37227288,
+    "comm_0": 5.74739984,
+    "comm_1": 565.2989984000001
+   },
+   "offline": {
+    "rounds": 13766,
+    "bytes": 874162944
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 840,
+     "bytes": 13248032
+    },
+    "single": {
+     "rounds": 21610,
+     "bytes": 15568216
+    },
+    "addition": {
+     "rounds": 120,
+     "bytes": 8411040
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 8,
+   "times": {
+    "multiple": 9.621618984034285,
+    "single": 69.05563882307615,
+    "addition": 2.679837287927512
+   },
+   "dealer": 11.710837673046626,
+   "online": {
+    "rounds": 25852,
+    "bytes": 42189328,
+    "comm_0": 6.581884864,
+    "comm_1": 647.48884864
+   },
+   "offline": {
+    "rounds": 15758,
+    "bytes": 986048544
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 980,
+     "bytes": 15233496
+    },
+    "single": {
+     "rounds": 24736,
+     "bytes": 17423320
+    },
+    "addition": {
+     "rounds": 136,
+     "bytes": 9532512
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 9,
+   "times": {
+    "multiple": 10.987091756018344,
+    "single": 81.07440023112576,
+    "addition": 3.01712289795978
+   },
+   "dealer": 13.412960842018947,
+   "online": {
+    "rounds": 30119,
+    "bytes": 48194328,
+    "comm_0": 7.665550704,
+    "comm_1": 754.33300704
+   },
+   "offline": {
+    "rounds": 18368,
+    "bytes": 1120209408
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1100,
+     "bytes": 17195976
+    },
+    "single": {
+     "rounds": 28867,
+     "bytes": 20344368
+    },
+    "addition": {
+     "rounds": 152,
+     "bytes": 10653984
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 10,
+   "times": {
+    "multiple": 12.343026150076184,
+    "single": 87.44843827112345,
+    "addition": 3.3208004479529336
+   },
+   "dealer": 14.532759836991318,
+   "online": {
+    "rounds": 32493,
+    "bytes": 52410664,
+    "comm_0": 8.270939984,
+    "comm_1": 813.80189984
+   },
+   "offline": {
+    "rounds": 19792,
+    "bytes": 1216149216
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1255,
+     "bytes": 19173552
+    },
+    "single": {
+     "rounds": 31070,
+     "bytes": 21461656
+    },
+    "addition": {
+     "rounds": 168,
+     "bytes": 11775456
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 11,
+   "times": {
+    "multiple": 13.398550899059046,
+    "single": 101.4757173191174,
+    "addition": 3.5949158999719657
+   },
+   "dealer": 16.163533475017175,
+   "online": {
+    "rounds": 37750,
+    "bytes": 59403768,
+    "comm_0": 9.604881632,
+    "comm_1": 945.42381632
+   },
+   "offline": {
+    "rounds": 23022,
+    "bytes": 1371205632
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1345,
+     "bytes": 21041512
+    },
+    "single": {
+     "rounds": 36221,
+     "bytes": 25465328
+    },
+    "addition": {
+     "rounds": 184,
+     "bytes": 12896928
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 12,
+   "times": {
+    "multiple": 14.805177338013891,
+    "single": 109.20646116818534,
+    "addition": 3.9193384159589186
+   },
+   "dealer": 17.206872328999452,
+   "online": {
+    "rounds": 40943,
+    "bytes": 64285072,
+    "comm_0": 10.416891248,
+    "comm_1": 1025.38641248
+   },
+   "offline": {
+    "rounds": 24948,
+    "bytes": 1481569824
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1525,
+     "bytes": 23138496
+    },
+    "single": {
+     "rounds": 39218,
+     "bytes": 27128176
+    },
+    "addition": {
+     "rounds": 200,
+     "bytes": 14018400
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 13,
+   "times": {
+    "multiple": 15.89339873107383,
+    "single": 121.58787145512179,
+    "addition": 4.3702139929519035
+   },
+   "dealer": 19.399353706045076,
+   "online": {
+    "rounds": 45941,
+    "bytes": 71405664,
+    "comm_0": 11.686449936,
+    "comm_1": 1150.53699936
+   },
+   "offline": {
+    "rounds": 28008,
+    "bytes": 1640617056
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1640,
+     "bytes": 25115936
+    },
+    "single": {
+     "rounds": 44077,
+     "bytes": 30589120
+    },
+    "addition": {
+     "rounds": 224,
+     "bytes": 15700608
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 14,
+   "times": {
+    "multiple": 17.18951434304472,
+    "single": 128.26107986812713,
+    "addition": 4.830828299978748
+   },
+   "dealer": 20.48698853305541,
+   "online": {
+    "rounds": 48776,
+    "bytes": 76445976,
+    "comm_0": 12.409412608,
+    "comm_1": 1221.55412608
+   },
+   "offline": {
+    "rounds": 29710,
+    "bytes": 1755288192
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 1820,
+     "bytes": 27121800
+    },
+    "single": {
+     "rounds": 46708,
+     "bytes": 31941360
+    },
+    "addition": {
+     "rounds": 248,
+     "bytes": 17382816
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 15,
+   "times": {
+    "multiple": 18.694046591059305,
+    "single": 135.45661475812085,
+    "addition": 5.0899535729549825
+   },
+   "dealer": 21.517720307048876,
+   "online": {
+    "rounds": 51931,
+    "bytes": 81256360,
+    "comm_0": 13.211723184,
+    "comm_1": 1300.5647318400001
+   },
+   "offline": {
+    "rounds": 31608,
+    "bytes": 1864170912
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2015,
+     "bytes": 29238504
+    },
+    "single": {
+     "rounds": 49652,
+     "bytes": 33513568
+    },
+    "addition": {
+     "rounds": 264,
+     "bytes": 18504288
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 16,
+   "times": {
+    "multiple": 19.682655827025883,
+    "single": 148.15584192314418,
+    "addition": 5.396144648955669
+   },
+   "dealer": 23.225756835076027,
+   "online": {
+    "rounds": 56918,
+    "bytes": 87787336,
+    "comm_0": 14.4768664,
+    "comm_1": 1425.4236640000001
+   },
+   "offline": {
+    "rounds": 34666,
+    "bytes": 2009355744
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2115,
+     "bytes": 31133936
+    },
+    "single": {
+     "rounds": 54523,
+     "bytes": 37027640
+    },
+    "addition": {
+     "rounds": 280,
+     "bytes": 19625760
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 17,
+   "times": {
+    "multiple": 20.79829075699672,
+    "single": 158.688781215169,
+    "addition": 6.0848031470086426
+   },
+   "dealer": 25.38242177804932,
+   "online": {
+    "rounds": 61368,
+    "bytes": 95248640,
+    "comm_0": 15.610396608,
+    "comm_1": 1536.8839660800002
+   },
+   "offline": {
+    "rounds": 37382,
+    "bytes": 2177763168
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2230,
+     "bytes": 33060104
+    },
+    "single": {
+     "rounds": 58818,
+     "bytes": 39759096
+    },
+    "addition": {
+     "rounds": 320,
+     "bytes": 22429440
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 18,
+   "times": {
+    "multiple": 21.896032491058577,
+    "single": 169.97396944108186,
+    "addition": 6.33613393898122
+   },
+   "dealer": 26.391562741075177,
+   "online": {
+    "rounds": 66186,
+    "bytes": 101478584,
+    "comm_0": 16.832445024,
+    "comm_1": 1657.50945024
+   },
+   "offline": {
+    "rounds": 40326,
+    "bytes": 2316695808
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2360,
+     "bytes": 35049376
+    },
+    "single": {
+     "rounds": 63490,
+     "bytes": 42878296
+    },
+    "addition": {
+     "rounds": 336,
+     "bytes": 23550912
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 19,
+   "times": {
+    "multiple": 23.111526687105652,
+    "single": 175.11305234208703,
+    "addition": 6.607776110002305
+   },
+   "dealer": 27.530553324031644,
+   "online": {
+    "rounds": 68361,
+    "bytes": 105475880,
+    "comm_0": 17.38746888,
+    "comm_1": 1711.9971888
+   },
+   "offline": {
+    "rounds": 41624,
+    "bytes": 2407970496
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2525,
+     "bytes": 37034296
+    },
+    "single": {
+     "rounds": 65484,
+     "bytes": 43769200
+    },
+    "addition": {
+     "rounds": 352,
+     "bytes": 24672384
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 20,
+   "times": {
+    "multiple": 24.25586706813192,
+    "single": 187.21660192112904,
+    "addition": 6.849109688017052
+   },
+   "dealer": 29.11781115003396,
+   "online": {
+    "rounds": 73501,
+    "bytes": 112001760,
+    "comm_0": 18.690848272,
+    "comm_1": 1840.68098272
+   },
+   "offline": {
+    "rounds": 44772,
+    "bytes": 2553146400
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2635,
+     "bytes": 38966992
+    },
+    "single": {
+     "rounds": 70498,
+     "bytes": 47240912
+    },
+    "addition": {
+     "rounds": 368,
+     "bytes": 25793856
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 21,
+   "times": {
+    "multiple": 25.574385480140336,
+    "single": 198.87738971412182,
+    "addition": 7.109588656050619
+   },
+   "dealer": 30.723431556019932,
+   "online": {
+    "rounds": 78339,
+    "bytes": 118317416,
+    "comm_0": 19.918139376,
+    "comm_1": 1961.80889376
+   },
+   "offline": {
+    "rounds": 47720,
+    "bytes": 2694150048
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2800,
+     "bytes": 41093624
+    },
+    "single": {
+     "rounds": 75155,
+     "bytes": 50308464
+    },
+    "addition": {
+     "rounds": 384,
+     "bytes": 26915328
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 22,
+   "times": {
+    "multiple": 26.766023416130338,
+    "single": 211.02038275811356,
+    "addition": 7.3774157970328815
+   },
+   "dealer": 32.27842981205322,
+   "online": {
+    "rounds": 83449,
+    "bytes": 125003944,
+    "comm_0": 21.214472912,
+    "comm_1": 2089.74722912
+   },
+   "offline": {
+    "rounds": 50840,
+    "bytes": 2843102496
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 2955,
+     "bytes": 43229232
+    },
+    "single": {
+     "rounds": 80094,
+     "bytes": 53737912
+    },
+    "addition": {
+     "rounds": 400,
+     "bytes": 28036800
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 23,
+   "times": {
+    "multiple": 27.90578403417021,
+    "single": 222.39701906510163,
+    "addition": 7.629327988077421
+   },
+   "dealer": 33.82799215102568,
+   "online": {
+    "rounds": 87989,
+    "bytes": 131083888,
+    "comm_0": 22.366600208,
+    "comm_1": 2203.41850208
+   },
+   "offline": {
+    "rounds": 53612,
+    "bytes": 2978908320
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3090,
+     "bytes": 45253048
+    },
+    "single": {
+     "rounds": 84483,
+     "bytes": 56672568
+    },
+    "addition": {
+     "rounds": 416,
+     "bytes": 29158272
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 24,
+   "times": {
+    "multiple": 29.1704887272208,
+    "single": 234.91358408814995,
+    "addition": 8.190420423052274
+   },
+   "dealer": 35.804989086987916,
+   "online": {
+    "rounds": 93069,
+    "bytes": 139341360,
+    "comm_0": 23.65987112,
+    "comm_1": 2330.6512112
+   },
+   "offline": {
+    "rounds": 56708,
+    "bytes": 3164742240
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3250,
+     "bytes": 47417624
+    },
+    "single": {
+     "rounds": 89363,
+     "bytes": 59961784
+    },
+    "addition": {
+     "rounds": 456,
+     "bytes": 31961952
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 25,
+   "times": {
+    "multiple": 30.165519350208342,
+    "single": 248.10651763912756,
+    "addition": 8.556513655057643
+   },
+   "dealer": 37.3073749539908,
+   "online": {
+    "rounds": 98624,
+    "bytes": 147145728,
+    "comm_0": 25.070601664,
+    "comm_1": 2469.74601664
+   },
+   "offline": {
+    "rounds": 60114,
+    "bytes": 3338400000
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3365,
+     "bytes": 49404040
+    },
+    "single": {
+     "rounds": 94779,
+     "bytes": 64097528
+    },
+    "addition": {
+     "rounds": 480,
+     "bytes": 33644160
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 26,
+   "times": {
+    "multiple": 31.380797818186693,
+    "single": 256.90555311518256,
+    "addition": 8.943115169066004
+   },
+   "dealer": 38.87888994195964,
+   "online": {
+    "rounds": 102456,
+    "bytes": 152997712,
+    "comm_0": 26.04509664,
+    "comm_1": 2565.7109664
+   },
+   "offline": {
+    "rounds": 62434,
+    "bytes": 3470569440
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3540,
+     "bytes": 51503472
+    },
+    "single": {
+     "rounds": 98412,
+     "bytes": 66167872
+    },
+    "addition": {
+     "rounds": 504,
+     "bytes": 35326368
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 27,
+   "times": {
+    "multiple": 32.48380180017557,
+    "single": 266.07418995315675,
+    "addition": 9.247897747030947
+   },
+   "dealer": 39.84926463197917,
+   "online": {
+    "rounds": 105961,
+    "bytes": 157988640,
+    "comm_0": 26.935412944,
+    "comm_1": 2653.47662944
+   },
+   "offline": {
+    "rounds": 64560,
+    "bytes": 3583049856
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3685,
+     "bytes": 53494376
+    },
+    "single": {
+     "rounds": 101756,
+     "bytes": 68046424
+    },
+    "addition": {
+     "rounds": 520,
+     "bytes": 36447840
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 28,
+   "times": {
+    "multiple": 33.790943697153125,
+    "single": 268.21894402219914,
+    "addition": 9.39639301499119
+   },
+   "dealer": 41.04432771599386,
+   "online": {
+    "rounds": 107068,
+    "bytes": 161002816,
+    "comm_0": 27.220666752,
+    "comm_1": 2681.23666752
+   },
+   "offline": {
+    "rounds": 65202,
+    "bytes": 3652286784
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3870,
+     "bytes": 55499832
+    },
+    "single": {
+     "rounds": 102670,
+     "bytes": 68494408
+    },
+    "addition": {
+     "rounds": 528,
+     "bytes": 37008576
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 29,
+   "times": {
+    "multiple": 34.658346305193845,
+    "single": 280.9767266821582,
+    "addition": 9.647872683010064
+   },
+   "dealer": 42.51066331099719,
+   "online": {
+    "rounds": 112987,
+    "bytes": 168480488,
+    "comm_0": 28.721471024,
+    "comm_1": 2829.42221024
+   },
+   "offline": {
+    "rounds": 68836,
+    "bytes": 3817745664
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 3970,
+     "bytes": 57423552
+    },
+    "single": {
+     "rounds": 108473,
+     "bytes": 72926888
+    },
+    "addition": {
+     "rounds": 544,
+     "bytes": 38130048
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 30,
+   "times": {
+    "multiple": 35.79332329623867,
+    "single": 290.6229244041606,
+    "addition": 10.001811672002077
+   },
+   "dealer": 43.926974250003695,
+   "online": {
+    "rounds": 117690,
+    "bytes": 175167064,
+    "comm_0": 29.916061984,
+    "comm_1": 2947.18561984
+   },
+   "offline": {
+    "rounds": 71698,
+    "bytes": 3967777536
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 4135,
+     "bytes": 59556848
+    },
+    "single": {
+     "rounds": 112987,
+     "bytes": 75797960
+    },
+    "addition": {
+     "rounds": 568,
+     "bytes": 39812256
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 31,
+   "times": {
+    "multiple": 37.32231989328284,
+    "single": 295.4000514791114,
+    "addition": 10.232267650018912
+   },
+   "dealer": 44.91693872696487,
+   "online": {
+    "rounds": 120190,
+    "bytes": 179515016,
+    "comm_0": 30.55332464,
+    "comm_1": 3009.8082464
+   },
+   "offline": {
+    "rounds": 73174,
+    "bytes": 4067020608
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 4395,
+     "bytes": 61795136
+    },
+    "single": {
+     "rounds": 115211,
+     "bytes": 76786152
+    },
+    "addition": {
+     "rounds": 584,
+     "bytes": 40933728
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 32,
+   "times": {
+    "multiple": 38.564954658271745,
+    "single": 300.78073453815887,
+    "addition": 10.453803384036291
+   },
+   "dealer": 45.862157694937196,
+   "online": {
+    "rounds": 122884,
+    "bytes": 183951160,
+    "comm_0": 31.239332928,
+    "comm_1": 3077.28332928
+   },
+   "offline": {
+    "rounds": 74790,
+    "bytes": 4167824832
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 4570,
+     "bytes": 63868728
+    },
+    "single": {
+     "rounds": 117714,
+     "bytes": 78027232
+    },
+    "addition": {
+     "rounds": 600,
+     "bytes": 42055200
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 33,
+   "times": {
+    "multiple": 39.48915757826762,
+    "single": 314.39755416911794,
+    "addition": 10.830508974031545
+   },
+   "dealer": 47.83730351203121,
+   "online": {
+    "rounds": 129220,
+    "bytes": 192493544,
+    "comm_0": 32.847387008,
+    "comm_1": 3235.92387008
+   },
+   "offline": {
+    "rounds": 78682,
+    "bytes": 4357119264
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 4670,
+     "bytes": 65803736
+    },
+    "single": {
+     "rounds": 123926,
+     "bytes": 82952400
+    },
+    "addition": {
+     "rounds": 624,
+     "bytes": 43737408
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 34,
+   "times": {
+    "multiple": 40.812438427296,
+    "single": 323.54011114512105,
+    "addition": 11.159379407006782
+   },
+   "dealer": 49.28562561201397,
+   "online": {
+    "rounds": 133689,
+    "bytes": 198969096,
+    "comm_0": 33.98288616,
+    "comm_1": 3347.8313616
+   },
+   "offline": {
+    "rounds": 81388,
+    "bytes": 4502833440
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 4880,
+     "bytes": 68032912
+    },
+    "single": {
+     "rounds": 128161,
+     "bytes": 85516568
+    },
+    "addition": {
+     "rounds": 648,
+     "bytes": 45419616
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 35,
+   "times": {
+    "multiple": 41.96107804932399,
+    "single": 330.05457129410934,
+    "addition": 11.370949711010326
+   },
+   "dealer": 50.23013592802454,
+   "online": {
+    "rounds": 136848,
+    "bytes": 203617680,
+    "comm_0": 34.7857408,
+    "comm_1": 3426.9374080000002
+   },
+   "offline": {
+    "rounds": 83294,
+    "bytes": 4608065472
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5035,
+     "bytes": 70055640
+    },
+    "single": {
+     "rounds": 131149,
+     "bytes": 87020952
+    },
+    "addition": {
+     "rounds": 664,
+     "bytes": 46541088
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 36,
+   "times": {
+    "multiple": 43.05427132832119,
+    "single": 341.6163165300968,
+    "addition": 11.589643845974933
+   },
+   "dealer": 51.700601269025356,
+   "online": {
+    "rounds": 142374,
+    "bytes": 210606328,
+    "comm_0": 36.186922656,
+    "comm_1": 3565.28422656
+   },
+   "offline": {
+    "rounds": 86674,
+    "bytes": 4763352768
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5170,
+     "bytes": 72131136
+    },
+    "single": {
+     "rounds": 136524,
+     "bytes": 90812632
+    },
+    "addition": {
+     "rounds": 680,
+     "bytes": 47662560
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 37,
+   "times": {
+    "multiple": 44.27820651629008,
+    "single": 351.2982845271472,
+    "addition": 11.80421116197249
+   },
+   "dealer": 53.15990880096797,
+   "online": {
+    "rounds": 147047,
+    "bytes": 216765096,
+    "comm_0": 37.3725244,
+    "comm_1": 3682.282744
+   },
+   "offline": {
+    "rounds": 89512,
+    "bytes": 4901251488
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5360,
+     "bytes": 74376904
+    },
+    "single": {
+     "rounds": 140991,
+     "bytes": 93604160
+    },
+    "addition": {
+     "rounds": 696,
+     "bytes": 48784032
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 38,
+   "times": {
+    "multiple": 45.383141871367116,
+    "single": 363.06216444517486,
+    "addition": 12.126618705980945
+   },
+   "dealer": 54.60201602993766,
+   "online": {
+    "rounds": 152666,
+    "bytes": 224566656,
+    "comm_0": 38.799248736,
+    "comm_1": 3822.9774873600004
+   },
+   "offline": {
+    "rounds": 92950,
+    "bytes": 5075056416
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5500,
+     "bytes": 76491840
+    },
+    "single": {
+     "rounds": 146446,
+     "bytes": 97608576
+    },
+    "addition": {
+     "rounds": 720,
+     "bytes": 50466240
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 39,
+   "times": {
+    "multiple": 46.7672872163821,
+    "single": 370.32653440121794,
+    "addition": 12.358769741957076
+   },
+   "dealer": 55.58043252088828,
+   "online": {
+    "rounds": 156076,
+    "bytes": 229625544,
+    "comm_0": 39.666009408,
+    "comm_1": 3908.3700940800004
+   },
+   "offline": {
+    "rounds": 95002,
+    "bytes": 5189469024
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5705,
+     "bytes": 78738152
+    },
+    "single": {
+     "rounds": 149635,
+     "bytes": 99299680
+    },
+    "addition": {
+     "rounds": 736,
+     "bytes": 51587712
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 40,
+   "times": {
+    "multiple": 47.936788759427145,
+    "single": 375.57690551423,
+    "addition": 12.594012233952526
+   },
+   "dealer": 56.6387596448767,
+   "online": {
+    "rounds": 158515,
+    "bytes": 233809984,
+    "comm_0": 40.2875596,
+    "comm_1": 3969.4630960000004
+   },
+   "offline": {
+    "rounds": 96464,
+    "bytes": 5284785216
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 5860,
+     "bytes": 80754624
+    },
+    "single": {
+     "rounds": 151903,
+     "bytes": 100346176
+    },
+    "addition": {
+     "rounds": 752,
+     "bytes": 52709184
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 41,
+   "times": {
+    "multiple": 49.0493032024242,
+    "single": 387.8641597572132,
+    "addition": 12.845847992983181
+   },
+   "dealer": 58.63800856185844,
+   "online": {
+    "rounds": 164179,
+    "bytes": 241124496,
+    "comm_0": 41.72415864,
+    "comm_1": 4111.269086400001
+   },
+   "offline": {
+    "rounds": 99928,
+    "bytes": 5447239104
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6010,
+     "bytes": 82933616
+    },
+    "single": {
+     "rounds": 157401,
+     "bytes": 104360224
+    },
+    "addition": {
+     "rounds": 768,
+     "bytes": 53830656
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 42,
+   "times": {
+    "multiple": 50.02466801041737,
+    "single": 399.5329125401913,
+    "addition": 13.082114326942246
+   },
+   "dealer": 60.06759245885769,
+   "online": {
+    "rounds": 169689,
+    "bytes": 248136472,
+    "comm_0": 43.121406032,
+    "comm_1": 4249.21656032
+   },
+   "offline": {
+    "rounds": 103300,
+    "bytes": 5603021760
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6140,
+     "bytes": 85007072
+    },
+    "single": {
+     "rounds": 162765,
+     "bytes": 108177272
+    },
+    "addition": {
+     "rounds": 784,
+     "bytes": 54952128
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 43,
+   "times": {
+    "multiple": 51.15043325640727,
+    "single": 412.3660978222033,
+    "addition": 13.392827615956776
+   },
+   "dealer": 61.58362705085892,
+   "online": {
+    "rounds": 175140,
+    "bytes": 255058240,
+    "comm_0": 44.503649216,
+    "comm_1": 4385.68649216
+   },
+   "offline": {
+    "rounds": 106638,
+    "bytes": 5756795904
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6260,
+     "bytes": 87028576
+    },
+    "single": {
+     "rounds": 168080,
+     "bytes": 111956064
+    },
+    "addition": {
+     "rounds": 800,
+     "bytes": 56073600
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 44,
+   "times": {
+    "multiple": 52.42997536441544,
+    "single": 430.4421441841987,
+    "addition": 13.75573410996003
+   },
+   "dealer": 63.96059099986451,
+   "online": {
+    "rounds": 182069,
+    "bytes": 263827544,
+    "comm_0": 46.260584656,
+    "comm_1": 4559.158346560001
+   },
+   "offline": {
+    "rounds": 110900,
+    "bytes": 5949981120
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6365,
+     "bytes": 89029816
+    },
+    "single": {
+     "rounds": 174888,
+     "bytes": 117602656
+    },
+    "addition": {
+     "rounds": 816,
+     "bytes": 57195072
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 45,
+   "times": {
+    "multiple": 53.774713967344724,
+    "single": 441.6890916082193,
+    "addition": 13.988228539004922
+   },
+   "dealer": 65.92621098883683,
+   "online": {
+    "rounds": 186851,
+    "bytes": 269925184,
+    "comm_0": 47.473261488,
+    "comm_1": 4678.88011488
+   },
+   "offline": {
+    "rounds": 113820,
+    "bytes": 6086102688
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6490,
+     "bytes": 91037720
+    },
+    "single": {
+     "rounds": 179529,
+     "bytes": 120570920
+    },
+    "addition": {
+     "rounds": 832,
+     "bytes": 58316544
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 46,
+   "times": {
+    "multiple": 55.053834102349356,
+    "single": 446.66876557818614,
+    "addition": 14.354625103005674
+   },
+   "dealer": 66.94383806781843,
+   "online": {
+    "rounds": 189209,
+    "bytes": 274564624,
+    "comm_0": 48.075848144,
+    "comm_1": 4737.96098144
+   },
+   "offline": {
+    "rounds": 115224,
+    "bytes": 6192280320
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6670,
+     "bytes": 93080984
+    },
+    "single": {
+     "rounds": 181683,
+     "bytes": 121484888
+    },
+    "addition": {
+     "rounds": 856,
+     "bytes": 59998752
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 47,
+   "times": {
+    "multiple": 56.43243561638519,
+    "single": 455.7057471391745,
+    "addition": 14.565726756991353
+   },
+   "dealer": 68.48233041178901,
+   "online": {
+    "rounds": 193484,
+    "bytes": 280250448,
+    "comm_0": 49.16062048,
+    "comm_1": 4844.996204800001
+   },
+   "offline": {
+    "rounds": 117814,
+    "bytes": 6320040864
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6855,
+     "bytes": 95307848
+    },
+    "single": {
+     "rounds": 185757,
+     "bytes": 123822376
+    },
+    "addition": {
+     "rounds": 872,
+     "bytes": 61120224
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 48,
+   "times": {
+    "multiple": 57.39608643145766,
+    "single": 470.53153554018354,
+    "addition": 14.83762431103969
+   },
+   "dealer": 70.52681487472728,
+   "online": {
+    "rounds": 200514,
+    "bytes": 289182480,
+    "comm_0": 50.943263776,
+    "comm_1": 5020.9976377600005
+   },
+   "offline": {
+    "rounds": 122138,
+    "bytes": 6516797568
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 6965,
+     "bytes": 97347712
+    },
+    "single": {
+     "rounds": 192661,
+     "bytes": 129593072
+    },
+    "addition": {
+     "rounds": 888,
+     "bytes": 62241696
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 49,
+   "times": {
+    "multiple": 58.78328843647614,
+    "single": 478.67103584314464,
+    "addition": 15.053494150051847
+   },
+   "dealer": 71.49382647569291,
+   "online": {
+    "rounds": 204515,
+    "bytes": 294634216,
+    "comm_0": 51.958878832,
+    "comm_1": 5121.17628832
+   },
+   "offline": {
+    "rounds": 124552,
+    "bytes": 6639633600
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7175,
+     "bytes": 99619864
+    },
+    "single": {
+     "rounds": 196436,
+     "bytes": 131651184
+    },
+    "addition": {
+     "rounds": 904,
+     "bytes": 63363168
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 50,
+   "times": {
+    "multiple": 59.71347881446127,
+    "single": 490.29984583111946,
+    "addition": 15.303141477052122
+   },
+   "dealer": 72.9664891277207,
+   "online": {
+    "rounds": 210025,
+    "bytes": 301570392,
+    "comm_0": 53.355912144,
+    "comm_1": 5259.12162144
+   },
+   "offline": {
+    "rounds": 127928,
+    "bytes": 6793635936
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7285,
+     "bytes": 101613216
+    },
+    "single": {
+     "rounds": 201820,
+     "bytes": 135472536
+    },
+    "addition": {
+     "rounds": 920,
+     "bytes": 64484640
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 51,
+   "times": {
+    "multiple": 60.73456832242664,
+    "single": 501.0387893701554,
+    "addition": 15.644433692039456
+   },
+   "dealer": 74.38571513775969,
+   "online": {
+    "rounds": 215280,
+    "bytes": 308787792,
+    "comm_0": 54.689994496,
+    "comm_1": 5390.69994496
+   },
+   "offline": {
+    "rounds": 131138,
+    "bytes": 6954927456
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7420,
+     "bytes": 103711152
+    },
+    "single": {
+     "rounds": 206916,
+     "bytes": 138909792
+    },
+    "addition": {
+     "rounds": 944,
+     "bytes": 66166848
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 52,
+   "times": {
+    "multiple": 61.83264164137654,
+    "single": 508.4734868861269,
+    "addition": 15.925202795071527
+   },
+   "dealer": 75.83400752180023,
+   "online": {
+    "rounds": 218941,
+    "bytes": 314329384,
+    "comm_0": 55.62086696,
+    "comm_1": 5482.3811696
+   },
+   "offline": {
+    "rounds": 133348,
+    "bytes": 7080415392
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7590,
+     "bytes": 105794400
+    },
+    "single": {
+     "rounds": 210383,
+     "bytes": 140685928
+    },
+    "addition": {
+     "rounds": 968,
+     "bytes": 67849056
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 53,
+   "times": {
+    "multiple": 62.93997772934381,
+    "single": 520.6455739931553,
+    "addition": 16.17962290305877
+   },
+   "dealer": 77.28941465180833,
+   "online": {
+    "rounds": 224800,
+    "bytes": 321840632,
+    "comm_0": 57.106769024,
+    "comm_1": 5629.06769024
+   },
+   "offline": {
+    "rounds": 136934,
+    "bytes": 7247065728
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7730,
+     "bytes": 107981008
+    },
+    "single": {
+     "rounds": 216086,
+     "bytes": 144889096
+    },
+    "addition": {
+     "rounds": 984,
+     "bytes": 68970528
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 54,
+   "times": {
+    "multiple": 63.90095638332423,
+    "single": 532.5117831400712,
+    "addition": 16.533717182057444
+   },
+   "dealer": 79.25500538083725,
+   "online": {
+    "rounds": 230725,
+    "bytes": 329889776,
+    "comm_0": 58.610688848,
+    "comm_1": 5777.419388480001
+   },
+   "offline": {
+    "rounds": 140564,
+    "bytes": 7426112640
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 7850,
+     "bytes": 110069288
+    },
+    "single": {
+     "rounds": 221867,
+     "bytes": 149167752
+    },
+    "addition": {
+     "rounds": 1008,
+     "bytes": 70652736
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 55,
+   "times": {
+    "multiple": 64.99309565033764,
+    "single": 540.3650004400988,
+    "addition": 16.73690953105688
+   },
+   "dealer": 80.18290696077747,
+   "online": {
+    "rounds": 234713,
+    "bytes": 335276288,
+    "comm_0": 59.62286888,
+    "comm_1": 5877.2711888
+   },
+   "offline": {
+    "rounds": 142980,
+    "bytes": 7547306112
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8020,
+     "bytes": 112210744
+    },
+    "single": {
+     "rounds": 225669,
+     "bytes": 151291336
+    },
+    "addition": {
+     "rounds": 1024,
+     "bytes": 71774208
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 56,
+   "times": {
+    "multiple": 66.07125061633997,
+    "single": 548.1837198451394,
+    "addition": 16.94811306410702
+   },
+   "dealer": 81.71731141977943,
+   "online": {
+    "rounds": 238646,
+    "bytes": 340528648,
+    "comm_0": 60.620921568,
+    "comm_1": 5975.744215680001
+   },
+   "offline": {
+    "rounds": 145362,
+    "bytes": 7665606144
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8180,
+     "bytes": 114327176
+    },
+    "single": {
+     "rounds": 229426,
+     "bytes": 153305792
+    },
+    "addition": {
+     "rounds": 1040,
+     "bytes": 72895680
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 57,
+   "times": {
+    "multiple": 67.50855818239506,
+    "single": 555.7221193601144,
+    "addition": 17.138983046112116
+   },
+   "dealer": 82.67560605774634,
+   "online": {
+    "rounds": 242394,
+    "bytes": 345894656,
+    "comm_0": 61.573046944,
+    "comm_1": 6069.595469440001
+   },
+   "offline": {
+    "rounds": 147618,
+    "bytes": 7786819872
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8400,
+     "bytes": 116693848
+    },
+    "single": {
+     "rounds": 232938,
+     "bytes": 155183656
+    },
+    "addition": {
+     "rounds": 1056,
+     "bytes": 74017152
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 58,
+   "times": {
+    "multiple": 68.93078765837708,
+    "single": 562.8947388330707,
+    "addition": 17.348751993093174
+   },
+   "dealer": 84.05242066073697,
+   "online": {
+    "rounds": 246196,
+    "bytes": 351382648,
+    "comm_0": 62.539016384,
+    "comm_1": 6164.80016384
+   },
+   "offline": {
+    "rounds": 149906,
+    "bytes": 7910801856
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8625,
+     "bytes": 119155176
+    },
+    "single": {
+     "rounds": 236499,
+     "bytes": 157088848
+    },
+    "addition": {
+     "rounds": 1072,
+     "bytes": 75138624
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 59,
+   "times": {
+    "multiple": 69.98244494135724,
+    "single": 571.9911234820611,
+    "addition": 17.562074614106677
+   },
+   "dealer": 85.46742945368169,
+   "online": {
+    "rounds": 250674,
+    "bytes": 357422616,
+    "comm_0": 63.675534624,
+    "comm_1": 6276.92034624
+   },
+   "offline": {
+    "rounds": 152630,
+    "bytes": 8046201888
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8785,
+     "bytes": 121429368
+    },
+    "single": {
+     "rounds": 240801,
+     "bytes": 159733152
+    },
+    "addition": {
+     "rounds": 1088,
+     "bytes": 76260096
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 60,
+   "times": {
+    "multiple": 70.9401887183194,
+    "single": 589.653191133053,
+    "addition": 17.792137447104324
+   },
+   "dealer": 87.39888630871428,
+   "online": {
+    "rounds": 258750,
+    "bytes": 367833344,
+    "comm_0": 65.723834208,
+    "comm_1": 6479.113342080001
+   },
+   "offline": {
+    "rounds": 157610,
+    "bytes": 8274599424
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 8885,
+     "bytes": 123494800
+    },
+    "single": {
+     "rounds": 248761,
+     "bytes": 166956976
+    },
+    "addition": {
+     "rounds": 1104,
+     "bytes": 77381568
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 61,
+   "times": {
+    "multiple": 72.25197922129882,
+    "single": 596.446377840999,
+    "addition": 18.014578617119696
+   },
+   "dealer": 88.3789030337357,
+   "online": {
+    "rounds": 262224,
+    "bytes": 372907264,
+    "comm_0": 66.60663808,
+    "comm_1": 6566.1063808
+   },
+   "offline": {
+    "rounds": 159698,
+    "bytes": 8389463616
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9090,
+     "bytes": 125812784
+    },
+    "single": {
+     "rounds": 252014,
+     "bytes": 168591440
+    },
+    "addition": {
+     "rounds": 1120,
+     "bytes": 78503040
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 62,
+   "times": {
+    "multiple": 73.06830902729416,
+    "single": 613.0232893350185,
+    "addition": 18.342985631141346
+   },
+   "dealer": 90.75803631171584,
+   "online": {
+    "rounds": 270085,
+    "bytes": 383378112,
+    "comm_0": 68.601362512,
+    "comm_1": 6762.9261251200005
+   },
+   "offline": {
+    "rounds": 164544,
+    "bytes": 8620033536
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9175,
+     "bytes": 127772408
+    },
+    "single": {
+     "rounds": 259766,
+     "bytes": 175420456
+    },
+    "addition": {
+     "rounds": 1144,
+     "bytes": 80185248
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 63,
+   "times": {
+    "multiple": 74.31756769429194,
+    "single": 621.1014888320933,
+    "addition": 18.576762906159274
+   },
+   "dealer": 91.81353147467598,
+   "online": {
+    "rounds": 274129,
+    "bytes": 388918912,
+    "comm_0": 69.627978384,
+    "comm_1": 6864.18228384
+   },
+   "offline": {
+    "rounds": 166988,
+    "bytes": 8744858784
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9370,
+     "bytes": 130083592
+    },
+    "single": {
+     "rounds": 263599,
+     "bytes": 177528600
+    },
+    "addition": {
+     "rounds": 1160,
+     "bytes": 81306720
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 64,
+   "times": {
+    "multiple": 75.22034075827105,
+    "single": 636.0145674651139,
+    "addition": 18.845723318110686
+   },
+   "dealer": 93.76249312562868,
+   "online": {
+    "rounds": 281368,
+    "bytes": 398052152,
+    "comm_0": 71.463438336,
+    "comm_1": 7045.41438336
+   },
+   "offline": {
+    "rounds": 171438,
+    "bytes": 8946038016
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9485,
+     "bytes": 132212128
+    },
+    "single": {
+     "rounds": 270707,
+     "bytes": 183411832
+    },
+    "addition": {
+     "rounds": 1176,
+     "bytes": 82428192
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 65,
+   "times": {
+    "multiple": 76.43550747219706,
+    "single": 647.5670518921106,
+    "addition": 19.070417800161522
+   },
+   "dealer": 95.6663810016471,
+   "online": {
+    "rounds": 287028,
+    "bytes": 405379672,
+    "comm_0": 72.899076416,
+    "comm_1": 7187.12076416
+   },
+   "offline": {
+    "rounds": 174890,
+    "bytes": 9109160640
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9665,
+     "bytes": 134581112
+    },
+    "single": {
+     "rounds": 276171,
+     "bytes": 187248896
+    },
+    "addition": {
+     "rounds": 1192,
+     "bytes": 83549664
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 66,
+   "times": {
+    "multiple": 77.89319468318718,
+    "single": 653.4755337400711,
+    "addition": 19.320018342114054
+   },
+   "dealer": 96.63955956167774,
+   "online": {
+    "rounds": 290068,
+    "bytes": 410146752,
+    "comm_0": 73.672518336,
+    "comm_1": 7263.25518336
+   },
+   "offline": {
+    "rounds": 176706,
+    "bytes": 9217533696
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9880,
+     "bytes": 136925616
+    },
+    "single": {
+     "rounds": 278980,
+     "bytes": 188550000
+    },
+    "addition": {
+     "rounds": 1208,
+     "bytes": 84671136
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 67,
+   "times": {
+    "multiple": 78.79705389018636,
+    "single": 669.0814834710327,
+    "addition": 19.781685725145508
+   },
+   "dealer": 99.09339644567808,
+   "online": {
+    "rounds": 297525,
+    "bytes": 420635480,
+    "comm_0": 75.56630216,
+    "comm_1": 7449.9755216
+   },
+   "offline": {
+    "rounds": 181292,
+    "bytes": 9449816928
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 9985,
+     "bytes": 139030624
+    },
+    "single": {
+     "rounds": 286300,
+     "bytes": 194690776
+    },
+    "addition": {
+     "rounds": 1240,
+     "bytes": 86914080
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 68,
+   "times": {
+    "multiple": 80.25456590915564,
+    "single": 675.9649036830524,
+    "addition": 19.88484794116812
+   },
+   "dealer": 99.99508639465785,
+   "online": {
+    "rounds": 301074,
+    "bytes": 425417376,
+    "comm_0": 76.467029792,
+    "comm_1": 7538.83529792
+   },
+   "offline": {
+    "rounds": 183422,
+    "bytes": 9557631744
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 10230,
+     "bytes": 141487328
+    },
+    "single": {
+     "rounds": 289596,
+     "bytes": 196455232
+    },
+    "addition": {
+     "rounds": 1248,
+     "bytes": 87474816
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 69,
+   "times": {
+    "multiple": 81.32491994311567,
+    "single": 688.969465592003,
+    "addition": 20.09296848415397
+   },
+   "dealer": 101.53486267273547,
+   "online": {
+    "rounds": 307391,
+    "bytes": 433481528,
+    "comm_0": 78.068987056,
+    "comm_1": 7696.98737056
+   },
+   "offline": {
+    "rounds": 187288,
+    "bytes": 9736280256
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 10380,
+     "bytes": 143770632
+    },
+    "single": {
+     "rounds": 295747,
+     "bytes": 201114608
+    },
+    "addition": {
+     "rounds": 1264,
+     "bytes": 88596288
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 70,
+   "times": {
+    "multiple": 83.13163968216395,
+    "single": 693.3750185269746,
+    "addition": 20.2077960621682
+   },
+   "dealer": 102.45028816367267,
+   "online": {
+    "rounds": 310002,
+    "bytes": 437567424,
+    "comm_0": 78.733260704,
+    "comm_1": 7762.37760704
+   },
+   "offline": {
+    "rounds": 188818,
+    "bytes": 9829533504
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 10695,
+     "bytes": 146373128
+    },
+    "single": {
+     "rounds": 298035,
+     "bytes": 202037272
+    },
+    "addition": {
+     "rounds": 1272,
+     "bytes": 89157024
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 71,
+   "times": {
+    "multiple": 84.07139149319846,
+    "single": 709.1631272199447,
+    "addition": 20.436679372156505
+   },
+   "dealer": 104.35899587569293,
+   "online": {
+    "rounds": 317304,
+    "bytes": 446855792,
+    "comm_0": 80.584906624,
+    "comm_1": 7945.18906624
+   },
+   "offline": {
+    "rounds": 193310,
+    "bytes": 10034033184
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 10805,
+     "bytes": 148499624
+    },
+    "single": {
+     "rounds": 305211,
+     "bytes": 208077672
+    },
+    "addition": {
+     "rounds": 1288,
+     "bytes": 90278496
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 72,
+   "times": {
+    "multiple": 85.10208212019643,
+    "single": 720.7674257379258,
+    "addition": 20.699240068148356
+   },
+   "dealer": 105.75739408575464,
+   "online": {
+    "rounds": 322364,
+    "bytes": 453333592,
+    "comm_0": 81.86815392,
+    "comm_1": 8071.8715392
+   },
+   "offline": {
+    "rounds": 196398,
+    "bytes": 10178590080
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 10945,
+     "bytes": 150663656
+    },
+    "single": {
+     "rounds": 310115,
+     "bytes": 211269968
+    },
+    "addition": {
+     "rounds": 1304,
+     "bytes": 91399968
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 73,
+   "times": {
+    "multiple": 85.81248324317858,
+    "single": 734.7089588599629,
+    "addition": 20.891725568159018
+   },
+   "dealer": 107.58958836871898,
+   "online": {
+    "rounds": 328898,
+    "bytes": 461461928,
+    "comm_0": 83.524539296,
+    "comm_1": 8235.45039296
+   },
+   "offline": {
+    "rounds": 200406,
+    "bytes": 10358294208
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11055,
+     "bytes": 152771928
+    },
+    "single": {
+     "rounds": 316523,
+     "bytes": 216168560
+    },
+    "addition": {
+     "rounds": 1320,
+     "bytes": 92521440
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 74,
+   "times": {
+    "multiple": 86.72140617121477,
+    "single": 745.3253697319306,
+    "addition": 21.07250285515329
+   },
+   "dealer": 108.889081890753,
+   "online": {
+    "rounds": 334632,
+    "bytes": 468552328,
+    "comm_0": 84.978007168,
+    "comm_1": 8379.00007168
+   },
+   "offline": {
+    "rounds": 203918,
+    "bytes": 10515735360
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11160,
+     "bytes": 154850688
+    },
+    "single": {
+     "rounds": 322136,
+     "bytes": 220058728
+    },
+    "addition": {
+     "rounds": 1336,
+     "bytes": 93642912
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 75,
+   "times": {
+    "multiple": 87.76264813315356,
+    "single": 753.2194401738816,
+    "addition": 21.25907008314971
+   },
+   "dealer": 110.2108992698486,
+   "online": {
+    "rounds": 338566,
+    "bytes": 473999816,
+    "comm_0": 85.976859744,
+    "comm_1": 8477.50359744
+   },
+   "offline": {
+    "rounds": 206302,
+    "bytes": 10638417888
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11325,
+     "bytes": 157081904
+    },
+    "single": {
+     "rounds": 325889,
+     "bytes": 222153528
+    },
+    "addition": {
+     "rounds": 1352,
+     "bytes": 94764384
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 76,
+   "times": {
+    "multiple": 88.79076084517874,
+    "single": 766.9737480468466,
+    "addition": 21.482321712130215
+   },
+   "dealer": 111.92571706086164,
+   "online": {
+    "rounds": 345533,
+    "bytes": 482880376,
+    "comm_0": 87.743611984,
+    "comm_1": 8651.92861984
+   },
+   "offline": {
+    "rounds": 210576,
+    "bytes": 10834580736
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11460,
+     "bytes": 159399344
+    },
+    "single": {
+     "rounds": 332705,
+     "bytes": 227595176
+    },
+    "addition": {
+     "rounds": 1368,
+     "bytes": 95885856
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 77,
+   "times": {
+    "multiple": 89.67228513315786,
+    "single": 783.698020758864,
+    "addition": 21.700092164159287
+   },
+   "dealer": 113.59951944684144,
+   "online": {
+    "rounds": 353796,
+    "bytes": 493549080,
+    "comm_0": 89.839388992,
+    "comm_1": 8858.80388992
+   },
+   "offline": {
+    "rounds": 215666,
+    "bytes": 11068811136
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11575,
+     "bytes": 161647152
+    },
+    "single": {
+     "rounds": 340837,
+     "bytes": 234894600
+    },
+    "addition": {
+     "rounds": 1384,
+     "bytes": 97007328
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 78,
+   "times": {
+    "multiple": 91.10045088909101,
+    "single": 790.1354170858394,
+    "addition": 22.07687539118342
+   },
+   "dealer": 115.31738238589605,
+   "online": {
+    "rounds": 357494,
+    "bytes": 500219056,
+    "comm_0": 90.782697312,
+    "comm_1": 8951.44197312
+   },
+   "offline": {
+    "rounds": 217882,
+    "bytes": 11220554112
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 11825,
+     "bytes": 164287048
+    },
+    "single": {
+     "rounds": 344253,
+     "bytes": 236681736
+    },
+    "addition": {
+     "rounds": 1416,
+     "bytes": 99250272
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 79,
+   "times": {
+    "multiple": 92.16700610111002,
+    "single": 796.229020758823,
+    "addition": 22.209733847121242
+   },
+   "dealer": 116.20098623691592,
+   "online": {
+    "rounds": 360836,
+    "bytes": 504736880,
+    "comm_0": 91.63093152,
+    "comm_1": 9035.1193152
+   },
+   "offline": {
+    "rounds": 219894,
+    "bytes": 11322539136
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12015,
+     "bytes": 166645152
+    },
+    "single": {
+     "rounds": 347397,
+     "bytes": 238280720
+    },
+    "addition": {
+     "rounds": 1424,
+     "bytes": 99811008
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 80,
+   "times": {
+    "multiple": 93.10374594508903,
+    "single": 812.5045307877008,
+    "addition": 22.486572673136834
+   },
+   "dealer": 117.95380149001721,
+   "online": {
+    "rounds": 368539,
+    "bytes": 515107624,
+    "comm_0": 93.585878256,
+    "comm_1": 9227.986282560001
+   },
+   "offline": {
+    "rounds": 224632,
+    "bytes": 11551456704
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12130,
+     "bytes": 168886432
+    },
+    "single": {
+     "rounds": 354961,
+     "bytes": 244727976
+    },
+    "addition": {
+     "rounds": 1448,
+     "bytes": 101493216
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 81,
+   "times": {
+    "multiple": 94.42700880207121,
+    "single": 817.778786667739,
+    "addition": 22.70074675010983
+   },
+   "dealer": 118.79021389200352,
+   "online": {
+    "rounds": 371418,
+    "bytes": 519882136,
+    "comm_0": 94.31909232,
+    "comm_1": 9300.0959232
+   },
+   "offline": {
+    "rounds": 226346,
+    "bytes": 11660176128
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12360,
+     "bytes": 171325864
+    },
+    "single": {
+     "rounds": 357594,
+     "bytes": 245941584
+    },
+    "addition": {
+     "rounds": 1464,
+     "bytes": 102614688
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 82,
+   "times": {
+    "multiple": 95.44820455514127,
+    "single": 827.5823938877438,
+    "addition": 22.91260481014615
+   },
+   "dealer": 120.06212886795402,
+   "online": {
+    "rounds": 376365,
+    "bytes": 526472008,
+    "comm_0": 95.574407056,
+    "comm_1": 9423.95657056
+   },
+   "offline": {
+    "rounds": 229360,
+    "bytes": 11807469696
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12525,
+     "bytes": 173678664
+    },
+    "single": {
+     "rounds": 362360,
+     "bytes": 249057184
+    },
+    "addition": {
+     "rounds": 1480,
+     "bytes": 103736160
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 83,
+   "times": {
+    "multiple": 96.46152348816395,
+    "single": 836.5498594957171,
+    "addition": 23.109245770145208
+   },
+   "dealer": 121.34666416194523,
+   "online": {
+    "rounds": 381083,
+    "bytes": 532680392,
+    "comm_0": 96.771398704,
+    "comm_1": 9542.08148704
+   },
+   "offline": {
+    "rounds": 232232,
+    "bytes": 11946473088
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12680,
+     "bytes": 175959520
+    },
+    "single": {
+     "rounds": 366907,
+     "bytes": 251863240
+    },
+    "addition": {
+     "rounds": 1496,
+     "bytes": 104857632
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 84,
+   "times": {
+    "multiple": 97.53622682724381,
+    "single": 845.1270620197174,
+    "addition": 23.280050693138037
+   },
+   "dealer": 122.5954565119464,
+   "online": {
+    "rounds": 385462,
+    "bytes": 538479512,
+    "comm_0": 97.8824904,
+    "comm_1": 9651.719904
+   },
+   "offline": {
+    "rounds": 234890,
+    "bytes": 12076786464
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12840,
+     "bytes": 178259008
+    },
+    "single": {
+     "rounds": 371110,
+     "bytes": 254241400
+    },
+    "addition": {
+     "rounds": 1512,
+     "bytes": 105979104
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 85,
+   "times": {
+    "multiple": 98.72680770122679,
+    "single": 854.0614897317137,
+    "addition": 23.463909884158056
+   },
+   "dealer": 123.95333155192202,
+   "online": {
+    "rounds": 390048,
+    "bytes": 544517112,
+    "comm_0": 99.046002624,
+    "comm_1": 9766.54002624
+   },
+   "offline": {
+    "rounds": 237678,
+    "bytes": 12212232864
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 12995,
+     "bytes": 180581616
+    },
+    "single": {
+     "rounds": 375525,
+     "bytes": 256834920
+    },
+    "addition": {
+     "rounds": 1528,
+     "bytes": 107100576
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 86,
+   "times": {
+    "multiple": 99.71802099730121,
+    "single": 866.7977221207111,
+    "addition": 23.652006002143025
+   },
+   "dealer": 125.20815463690087,
+   "online": {
+    "rounds": 396582,
+    "bytes": 552870288,
+    "comm_0": 100.70302288,
+    "comm_1": 9930.1252288
+   },
+   "offline": {
+    "rounds": 241682,
+    "bytes": 12397146624
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 13125,
+     "bytes": 182917688
+    },
+    "single": {
+     "rounds": 381913,
+     "bytes": 261730552
+    },
+    "addition": {
+     "rounds": 1544,
+     "bytes": 108222048
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 87,
+   "times": {
+    "multiple": 101.37232436629711,
+    "single": 868.7913102916791,
+    "addition": 23.788630645140074
+   },
+   "dealer": 126.08512505789986,
+   "online": {
+    "rounds": 397896,
+    "bytes": 556551936,
+    "comm_0": 101.041911104,
+    "comm_1": 9963.07911104
+   },
+   "offline": {
+    "rounds": 242422,
+    "bytes": 12481887552
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 13445,
+     "bytes": 185572680
+    },
+    "single": {
+     "rounds": 382899,
+     "bytes": 262196472
+    },
+    "addition": {
+     "rounds": 1552,
+     "bytes": 108782784
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 88,
+   "times": {
+    "multiple": 102.68362329126103,
+    "single": 876.2025951777468,
+    "addition": 23.878391221165657
+   },
+   "dealer": 127.33604811388068,
+   "online": {
+    "rounds": 401997,
+    "bytes": 561822976,
+    "comm_0": 102.082015248,
+    "comm_1": 10065.75265248
+   },
+   "offline": {
+    "rounds": 244896,
+    "bytes": 12600403776
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 13665,
+     "bytes": 188169056
+    },
+    "single": {
+     "rounds": 386772,
+     "bytes": 264310400
+    },
+    "addition": {
+     "rounds": 1560,
+     "bytes": 109343520
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 89,
+   "times": {
+    "multiple": 104.26926490128972,
+    "single": 883.9321782727493,
+    "addition": 24.056040449126158
+   },
+   "dealer": 128.57542454387294,
+   "online": {
+    "rounds": 406442,
+    "bytes": 568301008,
+    "comm_0": 103.211524256,
+    "comm_1": 10177.060242560001
+   },
+   "offline": {
+    "rounds": 247570,
+    "bytes": 12746577024
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 13940,
+     "bytes": 191176560
+    },
+    "single": {
+     "rounds": 390926,
+     "bytes": 266659456
+    },
+    "addition": {
+     "rounds": 1576,
+     "bytes": 110464992
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 90,
+   "times": {
+    "multiple": 105.45271322829649,
+    "single": 895.8441926238011,
+    "addition": 24.26391839812277
+   },
+   "dealer": 129.86171200481476,
+   "online": {
+    "rounds": 412391,
+    "bytes": 576191824,
+    "comm_0": 104.72099992,
+    "comm_1": 10326.0074992
+   },
+   "offline": {
+    "rounds": 251196,
+    "bytes": 12922341312
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14135,
+     "bytes": 193886496
+    },
+    "single": {
+     "rounds": 396664,
+     "bytes": 270718864
+    },
+    "addition": {
+     "rounds": 1592,
+     "bytes": 111586464
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 91,
+   "times": {
+    "multiple": 106.82027987734182,
+    "single": 905.4060360807925,
+    "addition": 24.468195836117957
+   },
+   "dealer": 131.20873208576813,
+   "online": {
+    "rounds": 417298,
+    "bytes": 583008104,
+    "comm_0": 105.966957408,
+    "comm_1": 10448.87457408
+   },
+   "offline": {
+    "rounds": 254170,
+    "bytes": 13075416960
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14350,
+     "bytes": 196731344
+    },
+    "single": {
+     "rounds": 401340,
+     "bytes": 273568824
+    },
+    "addition": {
+     "rounds": 1608,
+     "bytes": 112707936
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 92,
+   "times": {
+    "multiple": 107.65979604737367,
+    "single": 924.7299330998794,
+    "addition": 24.747909305093344
+   },
+   "dealer": 133.80999289773172,
+   "online": {
+    "rounds": 426669,
+    "bytes": 595996216,
+    "comm_0": 108.346261008,
+    "comm_1": 10683.515110080001
+   },
+   "offline": {
+    "rounds": 259956,
+    "bytes": 13360354176
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14445,
+     "bytes": 199015328
+    },
+    "single": {
+     "rounds": 410592,
+     "bytes": 282590744
+    },
+    "addition": {
+     "rounds": 1632,
+     "bytes": 114390144
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 93,
+   "times": {
+    "multiple": 109.24131661234424,
+    "single": 930.1540860738605,
+    "addition": 24.983613172138575
+   },
+   "dealer": 134.62768888875144,
+   "online": {
+    "rounds": 429541,
+    "bytes": 601083440,
+    "comm_0": 109.078608912,
+    "comm_1": 10755.45858912
+   },
+   "offline": {
+    "rounds": 261656,
+    "bytes": 13476488736
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14715,
+     "bytes": 201833928
+    },
+    "single": {
+     "rounds": 413178,
+     "bytes": 283737896
+    },
+    "addition": {
+     "rounds": 1648,
+     "bytes": 115511616
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 94,
+   "times": {
+    "multiple": 110.11370564234676,
+    "single": 949.4025233138818,
+    "addition": 25.187407842138782
+   },
+   "dealer": 136.86830293474486,
+   "online": {
+    "rounds": 438377,
+    "bytes": 612716768,
+    "comm_0": 111.320347792,
+    "comm_1": 10976.68597792
+   },
+   "offline": {
+    "rounds": 267108,
+    "bytes": 13731450816
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14815,
+     "bytes": 204137496
+    },
+    "single": {
+     "rounds": 421898,
+     "bytes": 291946184
+    },
+    "addition": {
+     "rounds": 1664,
+     "bytes": 116633088
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 95,
+   "times": {
+    "multiple": 110.9412404083414,
+    "single": 966.445408851956,
+    "addition": 25.379369471105747
+   },
+   "dealer": 139.0549948567059,
+   "online": {
+    "rounds": 446895,
+    "bytes": 623627200,
+    "comm_0": 113.480554032,
+    "comm_1": 11189.94304032
+   },
+   "offline": {
+    "rounds": 272360,
+    "bytes": 13970808864
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 14905,
+     "bytes": 206372928
+    },
+    "single": {
+     "rounds": 430310,
+     "bytes": 299499712
+    },
+    "addition": {
+     "rounds": 1680,
+     "bytes": 117754560
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 96,
+   "times": {
+    "multiple": 112.1791200133157,
+    "single": 974.8944671329227,
+    "addition": 25.55475982913049
+   },
+   "dealer": 139.86475341173355,
+   "online": {
+    "rounds": 451256,
+    "bytes": 629709520,
+    "comm_0": 114.587946048,
+    "comm_1": 11299.13946048
+   },
+   "offline": {
+    "rounds": 274998,
+    "bytes": 14107813632
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 15105,
+     "bytes": 209008608
+    },
+    "single": {
+     "rounds": 434455,
+     "bytes": 301824880
+    },
+    "addition": {
+     "rounds": 1696,
+     "bytes": 118876032
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 97,
+   "times": {
+    "multiple": 113.02804555633338,
+    "single": 990.6825986778713,
+    "addition": 25.7721810011426
+   },
+   "dealer": 142.02115602075355,
+   "online": {
+    "rounds": 459116,
+    "bytes": 639819576,
+    "comm_0": 116.58140384,
+    "comm_1": 11495.9240384
+   },
+   "offline": {
+    "rounds": 279838,
+    "bytes": 14330227008
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 15205,
+     "bytes": 211325776
+    },
+    "single": {
+     "rounds": 442199,
+     "bytes": 308496296
+    },
+    "addition": {
+     "rounds": 1712,
+     "bytes": 119997504
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 98,
+   "times": {
+    "multiple": 114.03832557029091,
+    "single": 1005.999536896823,
+    "addition": 25.95495606015902
+   },
+   "dealer": 143.83827731682686,
+   "online": {
+    "rounds": 466196,
+    "bytes": 648957832,
+    "comm_0": 118.377131584,
+    "comm_1": 11673.18131584
+   },
+   "offline": {
+    "rounds": 284186,
+    "bytes": 14532060096
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 15325,
+     "bytes": 213738688
+    },
+    "single": {
+     "rounds": 449143,
+     "bytes": 314100168
+    },
+    "addition": {
+     "rounds": 1728,
+     "bytes": 121118976
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 99,
+   "times": {
+    "multiple": 115.34010182431666,
+    "single": 1012.5881140578422,
+    "addition": 26.15937926719198
+   },
+   "dealer": 144.728316491819,
+   "online": {
+    "rounds": 469653,
+    "bytes": 654277664,
+    "comm_0": 119.25638056,
+    "comm_1": 11759.7563056
+   },
+   "offline": {
+    "rounds": 286260,
+    "bytes": 14652834048
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 15540,
+     "bytes": 216360088
+    },
+    "single": {
+     "rounds": 452369,
+     "bytes": 315677128
+    },
+    "addition": {
+     "rounds": 1744,
+     "bytes": 122240448
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  },
+  {
+   "k": 100,
+   "times": {
+    "multiple": 116.3800530192675,
+    "single": 1028.0804261508165,
+    "addition": 26.439866175234783
+   },
+   "dealer": 146.82982413680293,
+   "online": {
+    "rounds": 477206,
+    "bytes": 664719512,
+    "comm_0": 121.17403088,
+    "comm_1": 11948.875308800001
+   },
+   "offline": {
+    "rounds": 290900,
+    "bytes": 14883809760
+   },
+   "input": {
+    "rounds": 2,
+    "bytes": 37103616
+   },
+   "steps": {
+    "multiple": {
+     "rounds": 15665,
+     "bytes": 218889688
+    },
+    "single": {
+     "rounds": 459773,
+     "bytes": 321907168
+    },
+    "addition": {
+     "rounds": 1768,
+     "bytes": 123922656
+    }
+   },
+   "exact": true,
+   "prelic": 1.0,
+   "liu_wang": 1.0
+  }
+ ]
+}
