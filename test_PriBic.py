@@ -1,88 +1,75 @@
+"""Tests: run with `python -m pytest test_PriBic.py` or `python test_PriBic.py`."""
 import numpy as np
+
 import cca
+import datasets
+import dcf
 import origCCA
-import pandas as pd
-import accuracy
-import warnings
-from os.path import dirname, join
-
-warnings.filterwarnings("ignore", category=RuntimeWarning)
+from mpc import Abort, Engine, Ring
 
 
-# Yeast Cell Cycle Data Set Generation
-def load_yeast_tavazoie():
-    """Load and return the yeast dataset (Tavazoie et al., 2000) used in the original biclustering study
-    of Cheng and Church (2000) as a pandas.DataFrame. All elements equal to -1 are missing values. This
-    dataset is freely available in http://arep.med.harvard.edu/biclustering/.
-
-    Reference
-    ---------
-    Cheng, Y., & Church, G. M. (2000). Biclustering of expression data. In Ismb (Vol. 8, No. 2000, pp. 93-103).
-
-    Tavazoie, S., Hughes, J. D., Campbell, M. J., Cho, R. J., & Church, G. M. (1999). Systematic determination of genetic
-    network architecture. Nature genetics, 22(3), 281-285.
-    """
-    module_dir = dirname(__file__)
-    data = np.loadtxt(join(module_dir, 'yeast_tavazoie.txt'), dtype=np.double)
-    genes = np.loadtxt(join(module_dir,'genes_yeast_tavazoie.txt'), dtype=str)
-    return pd.DataFrame(data, index=genes)
+def same(a, b):
+    key = lambda bs: [(x.rows.tolist(), x.cols.tolist()) for x in bs.biclusters]
+    return key(a) == key(b)
 
 
-# Human Gene Expression Data Set Generation
-def load_human_data():
-    with open("lymphoma.matrix.txt") as f:
-        lines = f.read().strip().split('\n')
-        lines = list(' -'.join(line.split('-')).split(' ') for line in lines)
-
-        lines = list(list(int(i) for i in line if i) for line in lines)
-        data = np.array(lines)
-        if lines:
-            if "true" in lines:
-                print("There is a profane word in the document")
-
-        return data
+def test_dcf():
+    rng = np.random.default_rng(1)
+    for bits, d in ((64, 1), (128, 2)):
+        R, n = Ring(bits), 500
+        alpha, beta = rng.integers(0, 1 << 63, n, dtype=np.uint64), R.rand(rng, (n, d))
+        k = dcf.gen(R, 63, alpha, beta, rng)
+        for x in (rng.integers(0, 1 << 63, n, dtype=np.uint64), alpha - np.uint64(1), alpha):
+            out = R.add(dcf.eval(R, 63, 0, k[0], x), dcf.eval(R, 63, 1, k[1], x))
+            assert (out == np.where((x < alpha)[:, None, None], beta, R.zeros((n, d)))).all()
 
 
-# Load datasets (yeast or human)
-data   = load_yeast_tavazoie().values
-# data = load_human_data()
-
-# Number of elements in matrix
-row, col   = data.shape
-n_elements = row * col
-
-# Missing value imputation suggested by Cheng and Church for Yeast dataset
-missing       = np.where((data <= 0.0))
-data[missing] = np.random.randint(low=1, high=800, size=len(missing[0]))
-
-# Missing value imputation suggested by Cheng and Church for Human dataset
-"""generator = np.random.RandomState(0)
-idx = np.where(data == 999)
-data[idx] = generator.randint(1, 800, len(idx[0]))
-
-missing = np.where((data <= 0.0))
-data[missing] = np.random.randint(low=1, high=800, size=len(missing[0]))"""
-
-# Avoid overflow (n parameter in paper)
-max_bit = 2 ** 5
-
-# Run the secured and non-secure algorithms
-data_transformed = np.random.randint(1, max_bit, size=(row, col), dtype="int64")
-n_rows, n_cols   = data_transformed.shape
-
-# Creating an instance of the ChengChurchAlgorithm class and running with the parameters of the original study
-cca = cca.ChengChurchAlgorithm(max_bit, num_biclusters=100, msr_threshold=300,
-                               multiple_node_deletion_threshold=1.2, data_min_cols=100)
-biclustering_sec  = cca.run(data_transformed)
-
-cca_orig = origCCA.ChengChurchAlgorithm(num_biclusters=100, msr_threshold=1200,
-                                        multiple_node_deletion_threshold=1.2, data_min_cols=100)
-biclustering_orig = cca_orig.run(data_transformed)
-
-# Accuracy measurements (prelic and liu wang)
-prelic   = accuracy.prelic_relevance(biclustering_sec, biclustering_orig)
-liu_wang = accuracy.liu_wang_match_score(biclustering_sec, biclustering_orig)
+def test_protocols():
+    rng = np.random.default_rng(5)
+    a, b = rng.integers(-1000, 1000, (7, 5)), rng.integers(-1000, 1000, 5)
+    x = rng.integers(-(1 << 62), 1 << 62, 300)
+    x[:5] = [0, -1, 1, 1 << 62, -(1 << 62)]
+    for mal in (False, True):
+        e = Engine(mal, seed=3)
+        A, B = e.share(e.R.arr(a)), e.share(e.R.arr(b))
+        z, d = e.mul((A, A), (A, B, "dot"))
+        assert (e.reveal(z) == a * a).all() and (e.reveal(d) == a @ b).all()
+        assert (e.reveal(e.ge0(e.share(e.R.arr(x)))) == (x >= 0)).all()
+        for v in (rng.integers(-50, 50, 13), np.array([3, 3, 1, 3]), np.array([5])):
+            assert e.argmax(e.share(e.R.arr(v))) == np.argmax(v)
 
 
+def test_malicious_deviation_aborts():
+    a = np.arange(35).reshape(7, 5)
+    for kind, party in (("mul", 1), ("fss", 0), ("fss", 1), ("open", 2)):
+        e = Engine(True, seed=3)
+        e.tamper[kind] = (party, 1 << 5)
+        A = e.share(e.R.arr(a))
+        (z,) = e.mul((A, A))
+        try:
+            e.reveal(e.ge0(z.sum(1) - 1000))
+            raise AssertionError(f"{kind} by P{party} not detected")
+        except Abort:
+            pass
 
 
+def test_matches_plaintext():
+    rng = np.random.default_rng(0)
+    data = rng.integers(0, 100, (40, 8))
+    data[:10, :4] = rng.integers(40, 45, (10, 4))
+    ref = origCCA.ChengChurchAlgorithm(3, 100, 1.2, 100, seed=1).run(data)
+    for mal in (False, True):
+        assert same(cca.ChengChurchAlgorithm(3, 100, 1.2, 100, malicious=mal, seed=1).run(data), ref)
+
+
+def test_yeast():
+    data = datasets.yeast()
+    ref = origCCA.ChengChurchAlgorithm(2, 300, 1.2, 100).run(data)
+    assert same(cca.ChengChurchAlgorithm(2, 300, 1.2, 100).run(data), ref)
+
+
+if __name__ == "__main__":
+    for name, f in list(globals().items()):
+        if name.startswith("test_"):
+            f()
+            print(name, "ok")

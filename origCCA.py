@@ -20,12 +20,8 @@
 
 from _base import BaseBiclusteringAlgorithm
 from models import Bicluster, Biclustering
-from sklearn.utils.validation import check_array
 
 import numpy as np
-import bottleneck as bn
-import random
-import math
 
 class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
     """Cheng and Church's Algorithm (CCA)
@@ -53,7 +49,8 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
         Minimum number of dataset columns required to perform multiple column deletion.
     """
 
-    def __init__(self, num_biclusters, msr_threshold, multiple_node_deletion_threshold, data_min_cols):
+    def __init__(self, num_biclusters, msr_threshold, multiple_node_deletion_threshold, data_min_cols, seed=0):
+        self.seed = seed
         self.num_biclusters = num_biclusters
         self.msr_threshold = msr_threshold
         self.multiple_node_deletion_threshold = multiple_node_deletion_threshold
@@ -66,7 +63,7 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
         ----------
         data : numpy.ndarray
         """
-        data = check_array(data, dtype=np.double, copy=True)
+        data = np.array(data, dtype=np.double)
         self._validate_parameters()
 
         num_rows, num_cols = data.shape
@@ -74,6 +71,7 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
         max_value = np.max(data)
 
         biclusters = []
+        rng = np.random.default_rng(self.seed)
 
         for i in range(self.num_biclusters):
             rows = np.ones(num_rows, dtype=bool)
@@ -92,7 +90,8 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
             # masking matrix values
             if i < self.num_biclusters - 1:
                 bicluster_shape = (len(row_indices), len(col_indices))
-                data[row_indices[:, np.newaxis], col_indices] = np.random.uniform(low=min_value, high=max_value, size=bicluster_shape)
+                # integer masking values from the same generator as the secure version
+                data[row_indices[:, np.newaxis], col_indices] = rng.integers(int(min_value), int(max_value) + 1, bicluster_shape)
 
             biclusters.append(Bicluster(row_indices, col_indices))
 
@@ -237,62 +236,3 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
 
         if self.data_min_cols < 100:
             raise ValueError("data_min_cols must be >= 100, got {}".format(self.data_min_cols))
-
-
-class ModifiedChengChurchAlgorithm(ChengChurchAlgorithm):
-    """Modified Cheng and Church's Algorithm (MCCA)
-
-    MCCA searches for maximal submatrices with a Mean Squared Residue value below a pre-defined threshold.
-    In the single node deletion step implemented in this class, the row/column to be dropped is randomly chosen
-    among the top alpha% of the objects or features minimizing the Mean Squared Residue of the remaining
-    matrix.
-
-    Reference
-    ----------
-    Hanczar, B., & Nadif, M. (2012). Ensemble methods for biclustering tasks. Pattern Recognition, 45(11), 3938-3949.
-
-    Parameters
-    ----------
-    num_biclusters : int, default: 10
-        Number of biclusters to be found.
-
-    msr_threshold : float, default: 0.1
-        Maximum mean squared residue accepted (delta parameter in the original paper).
-
-    multiple_node_deletion_threshold : float, default: 1.2
-        Scaling factor to remove multiple rows or columns (alpha parameter in the original paper).
-
-    data_min_cols : int, default: 100
-        Minimum number of dataset columns required to perform multiple column deletion.
-
-    alpha : float, default: 0.05
-        Percentage of the top objects or features that will be considered in the random choice of the
-        modified single node deletion step.
-    """
-
-    def __init__(self, num_biclusters=10, msr_threshold=0.1, multiple_node_deletion_threshold=1.2, data_min_cols=100, alpha=0.05):
-        super(ModifiedChengChurchAlgorithm, self).__init__(num_biclusters, msr_threshold, multiple_node_deletion_threshold, data_min_cols)
-        self.alpha = alpha
-
-    def _single_deletion(self, data, rows, cols, row_msr, col_msr):
-        """Deletes a row or column from the bicluster being computed."""
-        num_rows, num_cols = data.shape
-        choice = random.randint(0, 1)
-
-        if choice:
-            self.__random_deletion(data, rows, row_msr, choice)
-        else:
-            self.__random_deletion(data, cols, col_msr, choice)
-
-    def _validate_parameters(self):
-        super(ModifiedChengChurchAlgorithm, self)._validate_parameters()
-
-        if not (0.0 < self.alpha <= 1.0):
-            raise ValueError("alpha must be > 0.0 and <= 1.0, got {}".format(self.alpha))
-
-    def __random_deletion(self, data, bool_array, msr_array, choice):
-        indices = np.where(bool_array)[0]
-        n = int(math.ceil(len(msr_array) * self.alpha))
-        max_msr_indices = bn.argpartition(msr_array, len(msr_array) - n)[-n:]
-        i = indices[np.random.choice(max_msr_indices)]
-        bool_array[i] = False
