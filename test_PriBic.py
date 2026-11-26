@@ -20,7 +20,8 @@ def test_dcf():
         alpha, beta = rng.integers(0, 1 << 63, n, dtype=np.uint64), R.rand(rng, (n, d))
         k = dcf.gen(R, 63, alpha, beta, rng)
         for x in (rng.integers(0, 1 << 63, n, dtype=np.uint64), alpha - np.uint64(1), alpha):
-            out = R.add(dcf.eval(R, 63, 0, k[0], x), dcf.eval(R, 63, 1, k[1], x))
+            o = dcf.eval(R, 63, k, x)
+            out = R.add(o[0], o[1])
             assert (out == np.where((x < alpha)[:, None, None], beta, R.zeros((n, d)))).all()
 
 

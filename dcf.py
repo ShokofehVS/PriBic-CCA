@@ -2,7 +2,8 @@
     Distributed comparison function (DCF) of Boyle et al., "Function Secret Sharing for Mixed-Mode and
     Fixed-Point Secure Computation", EUROCRYPT 2021, Fig. 3. Vectorised over a batch of independent gates.
 
-    gen(alpha, beta) returns keys k0, k1 with eval(0, k0, x) + eval(1, k1, x) = beta if x < alpha else 0.
+    gen(alpha, beta) returns a key pair whose shares satisfy, for eval's two outputs o0, o1:
+    o0 + o1 = beta if x < alpha else 0. Both keys share their correction words; only the seeds differ.
 """
 import numpy as np
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -20,21 +21,25 @@ def _prg(seeds, nbytes, tweak=0):
     return y.reshape(len(seeds), nblocks * 16)[:, :nbytes]
 
 
-def _limbs(raw, d):
-    """Maps (N, d * 8L) PRG bytes to (N, d, L) ring elements."""
-    return np.ascontiguousarray(raw).view(np.uint64).reshape(len(raw), d, -1).copy()
+def _half(ring, d):
+    """Bytes of one half of G(s): seed (16), value (8 d L), control bit (padded to 8)."""
+    return 24 + 8 * d * ring.L
 
 
 def _expand(ring, seeds, d):
-    """Splits G(s) into ([s_L, s_R], [v_L, v_R], [t_L, t_R])."""
-    vb = d * ring.bits // 8
-    g = _prg(seeds, 32 + 2 * vb + 1)
-    v = [_limbs(g[:, 32 + k * vb:32 + (k + 1) * vb], d) for k in (0, 1)]
-    return [g[:, :16], g[:, 16:32]], v, [g[:, -1] & 1, (g[:, -1] >> 1) & 1]
+    """G(s) as (N, 2, H) bytes; index 0 is the left half, 1 the right half."""
+    h = _half(ring, d)
+    return np.ascontiguousarray(_prg(seeds, 2 * h)).reshape(len(seeds), 2, h)
+
+
+def _parts(ring, half, d):
+    """Splits halves (..., H) into seed (..., 16), value (..., d, L) and control bit (...)."""
+    w = half.view(np.uint64)
+    return half[..., :16], w[..., 2:2 + d * ring.L].reshape(half.shape[:-1] + (d, ring.L)), half[..., -8] & 1
 
 
 def _final(ring, seeds, d):
-    return _limbs(_prg(seeds, d * ring.bits // 8, 128), d)
+    return np.ascontiguousarray(_prg(seeds, 8 * d * ring.L, 128)).view(np.uint64).reshape(len(seeds), d, ring.L)
 
 
 def _neg_if(ring, t, v):
@@ -42,61 +47,55 @@ def _neg_if(ring, t, v):
     return np.where(t[:, None, None].astype(bool), ring.neg(v), v)
 
 
-class _Sel:
-    """Selector by a bit vector, with the mask reshaped once per rank."""
-
-    def __init__(self, bit):
-        m = bit.astype(bool)
-        self.m = {1: m, 2: m[:, None], 3: m[:, None, None]}
-
-    def __call__(self, pair):
-        return np.where(self.m[pair[0].ndim], pair[1], pair[0])
+def _bits(x, nbits):
+    """(nbits, N) bits of x, most significant first."""
+    return ((x[None, :] >> np.arange(nbits - 1, -1, -1, dtype=np.uint64)[:, None]) & np.uint64(1)).astype(np.intp)
 
 
 def gen(ring, nbits, alpha, beta, rng):
-    """Keys for N gates; alpha (N,) uint64 below 2^nbits, beta (N, d) ring elements."""
+    """Key pair for N gates; alpha (N,) uint64 below 2^nbits, beta (N, d) ring elements."""
     n, d = beta.shape[:2]
-    add, sub = ring.add, ring.sub
-    seeds = [rng.integers(0, 256, (n, 16), dtype=np.uint8) for _ in (0, 1)]
-    s, t = list(seeds), [np.zeros(n, np.uint8), np.ones(n, np.uint8)]
-    va = np.zeros_like(beta)
+    seeds = rng.integers(0, 256, (2 * n, 16), dtype=np.uint8)
+    s, t = seeds, np.repeat(np.array([0, 1], np.uint8), n)
+    va, rows = np.zeros_like(beta), np.arange(2 * n)
     cw = {k: [] for k in ("s", "v", "tl", "tr")}
-    for i in reversed(range(nbits)):
-        a = ((alpha >> np.uint64(i)) & np.uint64(1)).astype(np.uint8)
-        (s0, v0, t0), (s1, v1, t1) = _expand(ring, s[0], d), _expand(ring, s[1], d)
-        keep = _Sel(a)
-        lose = lambda p: keep(p[::-1])
-        scw = lose(s0) ^ lose(s1)
-        vcw = _neg_if(ring, t[1], sub(sub(lose(v1), lose(v0)), va))
-        vcw = keep((vcw, add(vcw, _neg_if(ring, t[1], beta))))
-        va = add(sub(add(va, keep(v0)), keep(v1)), _neg_if(ring, t[1], vcw))
-        tcw = [t0[0] ^ t1[0] ^ a ^ 1, t0[1] ^ t1[1] ^ a]
-        for b, (sb, tb) in enumerate(((s0, t0), (s1, t1))):
-            s[b] = keep(sb) ^ (t[b][:, None] * scw)
-            t[b] = keep(tb) ^ (t[b] * keep(tcw))
-        for k, x in zip(cw, (scw, vcw, *tcw)):
+    for a in _bits(alpha, nbits):
+        sd, vd, td = _parts(ring, _expand(ring, s, d), d)
+        a2 = np.tile(a, 2)
+        keep, lose = (sd[rows, a2], vd[rows, a2]), (sd[rows, 1 - a2], vd[rows, 1 - a2])
+        t1 = t[n:]
+        scw = lose[0][:n] ^ lose[0][n:]
+        vcw = _neg_if(ring, t1, ring.sub(ring.sub(lose[1][n:], lose[1][:n]), va))
+        vcw = ring.add(vcw, _neg_if(ring, t1, beta) * a.astype(np.uint64)[:, None, None])
+        va = ring.add(ring.sub(ring.add(va, keep[1][:n]), keep[1][n:]), _neg_if(ring, t1, vcw))
+        tl, tr = td[:n, 0] ^ td[n:, 0] ^ a ^ 1, td[:n, 1] ^ td[n:, 1] ^ a
+        tk = np.tile(np.where(a, tr, tl), 2).astype(np.uint8)
+        s = keep[0] ^ (t[:, None] * np.tile(scw, (2, 1)))
+        t = td[rows, a2] ^ (t & tk)
+        for k, x in zip(cw, (scw, vcw, tl.astype(np.uint8), tr.astype(np.uint8))):
             cw[k].append(x)
-    last = _neg_if(ring, t[1], sub(sub(_final(ring, s[1], d), _final(ring, s[0], d)), va))
-    cw = {k: np.stack(x) for k, x in cw.items()} | {"last": last}
-    return [dict(seed=seeds[b], **cw) for b in (0, 1)]
+    last = _neg_if(ring, t[n:], ring.sub(ring.sub(_final(ring, s[n:], d), _final(ring, s[:n], d)), va))
+    return {k: np.stack(x, 1) for k, x in cw.items()} | dict(last=last, seed=seeds.reshape(2, n, 16))
 
 
-def eval(ring, nbits, b, key, x):
-    """Party b's output share (N, d) on public inputs x (N,) uint64."""
-    n = len(x)
-    s, t = key["seed"], np.full(n, b, np.uint8)
-    v = np.zeros_like(key["last"])
-    for lvl, i in enumerate(reversed(range(nbits))):
-        xi = ((x >> np.uint64(i)) & np.uint64(1)).astype(np.uint8)
-        sp, vp, tp = _expand(ring, s, key["last"].shape[1])
-        sel, tb = _Sel(xi), t.astype(bool)[:, None, None]
-        v = ring.add(v, sel(vp))
-        v = np.where(tb, ring.add(v, key["v"][lvl]), v)
-        s = sel(sp) ^ (t[:, None] * key["s"][lvl])
-        t = sel(tp) ^ (t * sel((key["tl"][lvl], key["tr"][lvl])))
-    v = ring.add(v, _final(ring, s, key["last"].shape[1]))
-    v = np.where(t[:, None, None].astype(bool), ring.add(v, key["last"]), v)
-    return ring.neg(v) if b else v
+def take(key, sl):
+    """Keys of the gates in slice sl."""
+    return {k: v[:, sl] if k == "seed" else v[sl] for k, v in key.items()}
+
+
+def eval(ring, nbits, key, x):
+    """Outputs (2, N, d) of both parties on public inputs x (N,) uint64."""
+    n, d = key["last"].shape[:2]
+    cw = {k: np.concatenate([v, v]) for k, v in key.items() if k != "seed"}
+    s, t = key["seed"].reshape(2 * n, 16), np.repeat(np.array([0, 1], np.uint8), n)
+    v, rows = np.zeros((2 * n, d, ring.L), np.uint64), np.arange(2 * n)
+    for lvl, xi in enumerate(_bits(np.tile(x, 2), nbits)):
+        sx, vx, tx = _parts(ring, _expand(ring, s, d)[rows, xi], d)
+        v = ring.add(ring.add(v, vx), cw["v"][:, lvl] * t.astype(np.uint64)[:, None, None])
+        s = sx ^ (t[:, None] * cw["s"][:, lvl])
+        t = tx ^ (t & np.where(xi, cw["tr"][:, lvl], cw["tl"][:, lvl]))
+    v = ring.add(ring.add(v, _final(ring, s, d)), cw["last"] * t.astype(np.uint64)[:, None, None])
+    return np.stack([v[:n], ring.neg(v[n:])])
 
 
 def key_bytes(ring, nbits, d):

@@ -174,7 +174,7 @@ class Engine:
         self.rng = np.random.default_rng(seed)
         self.ch = Channel()
         self.tamper = {}  # kind -> (party, error): an adversarial deviation used by the tests
-        self.pending = []
+        self.pending, self.pool = [], None
         self.t_dealer = 0.0  # time spent by the dealer, excluded from online time
         if malicious:
             self.alpha_clear = int(self.rng.integers(0, 1 << 63)) * 2 + int(self.rng.integers(0, 2))
@@ -267,25 +267,34 @@ class Engine:
         return self.R.signed(self.open(x))
 
     # ---------------------------------------------------------------- comparison
+    def _gates(self, n):
+        """Dealer material for n comparisons, drawn from a pool generated in large batches: (r, keys, offsets)."""
+        R, low = self.R, np.uint64((1 << 63) - 1)
+        if self.pool is None or len(self.pool[0]) < n:
+            t0, m = time.perf_counter(), max(n, 1 << 14)
+            r = R.rand(self.rng, (m,))
+            mr = (r[:, 0] >> np.uint64(63)).astype(np.int64)
+            beta, off = R.arr(1 - 2 * mr)[:, None], R.arr(mr)[:, None]
+            if self.mal:
+                a = R.const(self.alpha_clear)
+                beta, off = (np.concatenate([b, R.mul(b, a)], 1) for b in (beta, off))
+            off0 = R.rand(self.rng, off.shape[:-1])
+            self.pool = (r, dcf.gen(R, 63, r[:, 0] & low, beta, self.rng), np.stack([off0, R.sub(off, off0)], 1))
+            self.t_dealer += time.perf_counter() - t0
+        r, k, offs = self.pool
+        self.pool = (r[n:], dcf.take(k, slice(n, None)), offs[n:])
+        return r[:n], dcf.take(k, slice(None, n)), np.moveaxis(offs[:n], 1, 0)
+
     def ge0(self, x):
         """Sharing of [x >= 0] for |x| < 2^63, from one DCF on the low 63 bits of x + r."""
         R, n, low = self.R, x.shape[0], np.uint64((1 << 63) - 1)
-        r = R.rand(self.rng, (n,))
-        mr = (r[:, 0] >> np.uint64(63)).astype(np.int64)
-        beta, off = R.arr(1 - 2 * mr)[:, None], R.arr(mr)[:, None]
-        if self.mal:
-            a = R.const(self.alpha_clear)
-            beta, off = (np.concatenate([b, R.mul(b, a)], 1) for b in (beta, off))
-        t0 = time.perf_counter()
-        k = dcf.gen(R, 63, r[:, 0] & low, beta, self.rng)
-        self.t_dealer += time.perf_counter() - t0
-        off0 = R.rand(self.rng, off.shape[:-1])
-        offs = [off0, R.sub(off, off0)]
+        r, k, offs = self._gates(n)
+        d = offs.shape[2]
         rs = self.share(r)
-        self.ch.send([n * dcf.key_bytes(R, 63, beta.shape[1]) + off0.size * 8] * 2, "offline")
+        self.ch.send([n * dcf.key_bytes(R, 63, d) + n * d * 8 * R.L] * 2, "offline")
         xh = self.open(x + rs)[:, 0]
         mh = (xh >> np.uint64(63)).astype(np.int64)
-        o = [R.add(dcf.eval(R, 63, b, k[b], xh & low), offs[b]) for b in (0, 1)]
+        o = R.add(dcf.eval(R, 63, k, xh & low), offs)
         if "fss" in self.tamper:
             party, err = self.tamper["fss"]
             o[party][:, 0] = R.add(o[party][:, 0], R.const(err))
