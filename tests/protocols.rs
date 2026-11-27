@@ -115,20 +115,21 @@ fn workload(p: &mut Party<Mal>, s: Sh<u128>) -> i64 {
 fn every_deviation_aborts() {
     let x = [5, -3, 8, 1, 0, -6, 2, 7];
     let honest = run::<Mal, _>(&x, None, 3, workload).unwrap();
-    for (dev, party, v, t) in [
-        (Dev::Mul, 1, 1u128 << 5, 0),
-        (Dev::Mul, 2, 0, 1),
-        (Dev::Open, 2, 1, 0),
-        (Dev::Lift, 0, 1 << 3, 0),
-        (Dev::Lift, 1, 0, 1 << 70),
-        (Dev::FssValue, 0, 1, 0),
-        (Dev::FssPoint, 1, 0, 0),
-        (Dev::Seed, 0, 1, 0),
+    for (dev, party, at, v, t) in [
+        (Dev::Mul, 1, 0, 1u128 << 5, 0),
+        (Dev::Mul, 2, 0, 0, 1),
+        (Dev::Open, 2, 0, 1, 0),
+        (Dev::Lift, 0, 0, 1 << 3, 0),
+        (Dev::Lift, 1, 0, 0, 1 << 70),
+        (Dev::FssValue, 0, 0, 1, 0),
+        (Dev::FssPoint, 1, 0, 0, 0),
+        (Dev::Check, 0, 0, 1, 0),
+        (Dev::Check, 2, 1, 1 << 100, 0),
     ] {
         let tamper = Tamper {
             dev,
             party,
-            at: 0,
+            at,
             v,
             t,
         };

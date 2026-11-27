@@ -171,8 +171,8 @@ pub enum Dev {
     FssValue,
     /// Evaluates its DCF key at a wrong point.
     FssPoint,
-    /// Additive error on its seed component in the MAC check.
-    Seed,
+    /// Additive error on its messages in the MAC check.
+    Check,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -351,9 +351,17 @@ impl<M: Mode> Party<M> {
             } else {
                 vec![]
             };
-            if let Some((ev, et)) = self.deviate(Dev::Mul) {
+            // untagged products in the malicious variant are those of the MAC check
+            let dev = if M::MAL && t.is_empty() {
+                Dev::Check
+            } else {
+                Dev::Mul
+            };
+            if !z.is_empty()
+                && let Some((ev, et)) = self.deviate(dev)
+            {
                 z[0] = z[0].wrapping_add(&ev);
-                if M::MAL {
+                if !t.is_empty() {
                     t[0] = t[0].wrapping_add(&et);
                 }
             }
@@ -426,7 +434,7 @@ impl<M: Mode> Party<M> {
                 v: [z, zn],
                 t: [t, tn],
             };
-            if M::MAL {
+            if !s.t[0].is_empty() {
                 self.pending.push(s.clone());
             }
             prods.push(s);
@@ -667,37 +675,34 @@ impl<M: Mode> Party<M> {
 
     // ------------------------------------------------------------------ checks and openings
 
-    /// Batched MAC check of all queued products and lifted values (SPDZ2k style): a seed from
-    /// the PRF keys is opened, then y = sum chi z + rho and u = sum chi tau + tau_rho - y alpha.
+    /// Batched MAC check of all queued products and lifted values (SPDZ2k style), with secret
+    /// coefficients chi from the PRF keys: y = sum chi z + nu is opened, then
+    /// u = sum chi tau + alpha nu - y alpha, which must be zero.
     pub fn check(&mut self) {
         if !M::MAL || self.pending.is_empty() {
             return;
         }
         let z = Sh::cat(&self.pending.iter().collect::<Vec<_>>());
         self.pending.clear();
-        let mut s = self.prf_sharing(1);
-        if let Some((ev, _)) = self.deviate(Dev::Seed) {
-            s.v[1][0] = s.v[1][0].wrapping_add(&ev);
-        }
-        let mut seed = vec![];
-        self.round(&[(&s, true)], &[]).0[0][0].write(&mut seed);
-        let mut chi_rng = StdRng::from_seed(*blake3::hash(&seed).as_bytes());
-        let chi: Vec<M::R> = (0..z.len())
-            .map(|_| M::R::from_u64(chi_rng.next_u64()))
-            .collect();
-        let rho = self.sh(Req::Rho);
-        let dot = |a: &[M::R]| {
-            a.iter()
-                .zip(&chi)
-                .fold(M::R::zero(), |s, (x, c)| s.wrapping_add(&x.wrapping_mul(c)))
+        let n = z.len();
+        let chi = self.prf_sharing(n);
+        let nu = self.sh(Req::Rho);
+        let untagged = |a: &[Vec<M::R>; 2]| Sh {
+            v: a.clone(),
+            t: Default::default(),
         };
+        let (zv, zt) = (untagged(&z.v), untagged(&z.t));
+        let (_, p) = self.round(&[], &[(&zv, &chi, Kind::Dot(n)), (&zt, &chi, Kind::Dot(n))]);
         let y = Sh {
-            v: [0, 1].map(|k| vec![dot(&z.v[k]).wrapping_add(&rho.v[k][0])]),
-            t: [0, 1].map(|k| vec![dot(&z.t[k]).wrapping_add(&rho.t[k][0])]),
+            v: [0, 1].map(|k| vec![p[0].v[k][0].wrapping_add(&nu.v[k][0])]),
+            t: Default::default(),
         };
         let yo = self.round(&[(&y, true)], &[]).0[0][0];
         let u = Sh {
-            v: [0, 1].map(|k| vec![y.t[k][0].wrapping_sub(&self.alpha[k].wrapping_mul(&yo))]),
+            v: [0, 1].map(|k| {
+                let w = p[1].v[k][0].wrapping_add(&nu.t[k][0]);
+                vec![w.wrapping_sub(&self.alpha[k].wrapping_mul(&yo))]
+            }),
             t: Default::default(),
         };
         if self.round(&[(&u, true)], &[]).0[0][0] != M::R::zero() {
