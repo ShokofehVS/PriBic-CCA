@@ -1,5 +1,6 @@
 """Gene expression datasets as integer matrices (genes x conditions), with Cheng and Church's imputation."""
 import csv
+from fractions import Fraction
 from os.path import dirname, join
 
 import numpy as np
@@ -31,11 +32,19 @@ def leukemia(seed=0):
     return np.rint(10 * np.array([r[2:] for r in rows], dtype=float).T).astype(np.int64)
 
 
-def alzheimer(seed=0):
-    """GSE28379 familial Alzheimer's disease, probes x 4 samples (incomplete rows dropped) of log2 intensity, one decimal digit."""
-    with open(join(DIR, "alzeimer.csv")) as f:
-        rows = [r[1:5] for r in list(csv.reader(f))[1:] if all(r[1:5])]
-    return np.rint(10 * np.log2(np.array(rows, dtype=float))).astype(np.int64)
+def msr(a):
+    """Mean squared residue H of the whole matrix."""
+    a = np.asarray(a, float)
+    r = a - a.mean(1, keepdims=True) - a.mean(0, keepdims=True) + a.mean()
+    return (r * r).mean()
 
 
-ALL = dict(yeast=(yeast, 300), human=(human, 1200), leukemia=(leukemia, 300), alzheimer=(alzheimer, 300))
+def threshold(a, spec):
+    """delta from "p/q" or a number, or from "H/d": H(A)/d rounded to two decimals (denominator <= 100)."""
+    spec = str(spec)
+    if spec.startswith("H/"):
+        return Fraction(round(msr(a) / int(spec[2:]), 2)).limit_denominator(100)
+    return Fraction(spec)
+
+
+ALL = dict(yeast=(yeast, "300"), human=(human, "1200"), leukemia=(leukemia, "H/4"))

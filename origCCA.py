@@ -23,6 +23,21 @@ from models import Bicluster, Biclustering
 
 import numpy as np
 
+def _splitmix(z):
+    z = z + np.uint64(0x9E3779B97F4A7C15)
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return z ^ (z >> np.uint64(31))
+
+
+def mask(seed, k, rows, cols, lo, hi):
+    """Masking values of bicluster k, uniform in [lo, hi]; equal to pribic::dealer::mask."""
+    with np.errstate(over="ignore"):
+        h = _splitmix(np.array([seed ^ k], np.uint64))
+        h = _splitmix(_splitmix(h ^ np.asarray(rows, np.uint64)[:, None]) ^ np.asarray(cols, np.uint64)[None, :])
+    return lo + (h % np.uint64(hi - lo + 1)).astype(np.int64)
+
+
 class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
     """Cheng and Church's Algorithm (CCA)
 
@@ -71,7 +86,6 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
         max_value = np.max(data)
 
         biclusters = []
-        rng = np.random.default_rng(self.seed)
 
         for i in range(self.num_biclusters):
             rows = np.ones(num_rows, dtype=bool)
@@ -89,9 +103,9 @@ class ChengChurchAlgorithm(BaseBiclusteringAlgorithm):
 
             # masking matrix values
             if i < self.num_biclusters - 1:
-                bicluster_shape = (len(row_indices), len(col_indices))
-                # integer masking values from the same generator as the secure version
-                data[row_indices[:, np.newaxis], col_indices] = rng.integers(int(min_value), int(max_value) + 1, bicluster_shape)
+                # integer masking values from the same function as the secure version's dealer
+                data[row_indices[:, np.newaxis], col_indices] = mask(self.seed, i, row_indices, col_indices,
+                                                                     int(min_value), int(max_value))
 
             biclusters.append(Bicluster(row_indices, col_indices))
 
