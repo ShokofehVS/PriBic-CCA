@@ -15,17 +15,15 @@ use crate::{
     ring::{Mode, Payload, Ring, key_bytes},
 };
 
-/// DCF input bits: inputs are below 2^63.
-pub const DCF_BITS: usize = 64;
-
 /// A request for correlated randomness; only one server sends requests, all three receive.
 #[derive(Debug)]
 pub enum Req {
     Alpha,
     Rho,
     Input,
-    Cmp(usize),
-    Sel(usize),
+    /// n comparison or select gates on inputs of k bits, evaluated by the pair (P_e, P_{e+1}).
+    Cmp(usize, usize, usize),
+    Sel(usize, usize, usize),
     /// Masks of bicluster k at the (row, column) positions.
     Mask(u64, Vec<(usize, usize)>),
     /// Marks the start of a CCA iteration, for the per-iteration peak of dealer traffic.
@@ -156,12 +154,19 @@ impl<M: Mode> Dealer<M> {
         self.send(s.map(Mat::Sh), b)
     }
 
-    /// Gates with payload (beta[, beta r]) and offsets (msb r[, r msb r]), tags appended.
-    fn gates<G: Payload<M::R>>(&mut self, n: usize, sel: bool) -> ([Gates<M::R, G>; 3], [u64; 3]) {
+    /// Gates on k-bit inputs with payload (beta[, beta r]) and offsets (msb r[, r msb r]), tags
+    /// appended, where msb is bit k-1; the DCF compares the low k-1 bits.
+    fn gates<G: Payload<M::R>>(
+        &mut self,
+        n: usize,
+        sel: bool,
+        k: usize,
+        e: usize,
+    ) -> ([Gates<M::R, G>; 3], [u64; 3]) {
         let rs = self.rands(n);
-        let (mut k0, mut k1, mut o0, mut o1) = (vec![], vec![], vec![], vec![]);
+        let (mut pays, mut o0, mut o1) = (vec![], vec![], vec![]);
         for &r in &rs {
-            let m = r.low() >> 63;
+            let m = (r.low() >> (k - 1)) & 1;
             let beta = M::R::from_i64(1 - 2 * m as i64);
             let mr = M::R::from_u64(m);
             let (mut pay, mut off) = (vec![beta], vec![mr]);
@@ -174,30 +179,32 @@ impl<M: Mode> Dealer<M> {
                 pay.extend(pay.clone().iter().map(|x| a.wrapping_mul(x)));
                 off.extend(off.clone().iter().map(|x| a.wrapping_mul(x)));
             }
-            let (a, b) = self
-                .dcf
-                .keygen_from(
-                    r.low() & ((1 << 63) - 1),
-                    G::from_slice(&pay),
-                    &mut self.rng,
-                )
-                .unwrap();
+            pays.push(G::from_slice(&pay));
             let z = G::from_slice(&self.rands(G::D));
-            k0.push(a);
-            k1.push(b);
             o1.push(G::from_slice(&off).wrapping_sub(&z));
             o0.push(z);
         }
-        let [s0, s1, s2] = self.share(&rs, true);
+        let alphas: Vec<u64> = rs.iter().map(|r| r.low() & ((1 << (k - 1)) - 1)).collect();
+        let (k0, k1) = self
+            .dcf
+            .keygen_many(&alphas, &pays, k - 1, &mut self.rng)
+            .into_iter()
+            .unzip();
+        let s = self.share(&rs, true);
         let g = G::D * M::R::BYTES;
-        let extra = (n * (key_bytes(DCF_BITS, g) + g)) as u64;
-        let b = [
-            Self::sh_bytes(&s0) + extra,
-            Self::sh_bytes(&s1) + extra,
-            Self::sh_bytes(&s2),
-        ];
-        let mk = |r, keys, offs| Gates { r, keys, offs };
-        ([mk(s0, k0, o0), mk(s1, k1, o1), mk(s2, vec![], vec![])], b)
+        let extra = (n * (key_bytes(k - 1, g) + g)) as u64;
+        let mut keys = [(vec![], vec![]), (vec![], vec![]), (vec![], vec![])];
+        keys[e] = (k0, o0);
+        keys[(e + 1) % 3] = (k1, o1);
+        let b = std::array::from_fn(|d| Self::sh_bytes(&s[d]) + extra * (d != (e + 2) % 3) as u64);
+        let mut keys = keys.into_iter();
+        (
+            s.map(|r| {
+                let (keys, offs) = keys.next().unwrap();
+                Gates { r, keys, offs }
+            }),
+            b,
+        )
     }
 
     /// Serves requests until the requesting server hangs up.
@@ -236,12 +243,12 @@ impl<M: Mode> Dealer<M> {
                         .map(|s| Self::sh_bytes(s) + (public.len() * M::R::BYTES) as u64);
                     self.send(s.map(|s| Mat::Input(s, public.clone())), b);
                 }
-                Req::Cmp(n) => {
-                    let (g, b) = self.gates::<M::Cmp>(n, false);
+                Req::Cmp(n, k, e) => {
+                    let (g, b) = self.gates::<M::Cmp>(n, false, k, e);
                     self.send(g.map(Mat::Cmp), b);
                 }
-                Req::Sel(n) => {
-                    let (g, b) = self.gates::<M::Sel>(n, true);
+                Req::Sel(n, k, e) => {
+                    let (g, b) = self.gates::<M::Sel>(n, true, k, e);
                     self.send(g.map(Mat::Sel), b);
                 }
                 Req::Mask(k, pos) => {

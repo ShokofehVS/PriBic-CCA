@@ -1,11 +1,16 @@
-use bitvec::{order::Msb0, view::BitViewSized};
+use bitvec::{order::Msb0, slice::BitSlice, store::BitStore, view::BitViewSized};
 use itertools::izip;
 use log::debug;
 use rand09::{CryptoRng, RngCore, SeedableRng, rngs::StdRng};
 use subtle::{Choice, ConditionallySelectable};
 
 use crate::{
-    algebra::{block::Block, group::Group, hasher::AesHash},
+    LAMBDA_BYTES,
+    algebra::{
+        block::Block,
+        group::{Group, uniform_many},
+        hasher::AesHash,
+    },
     utils::Result,
 };
 
@@ -77,13 +82,25 @@ impl<G: Group> Fss<G> for Dcf {
     /// Gen(1^λ, (α, β, n, G)) → (k₀, k₁) --- Generate a pair of evaluation keys for the function
     /// specified by (α, β): the function is f(x) = β if x < α and f(x) = 0 if x ≥ α.
     fn keygen(&self, alpha: impl BitViewSized, beta: G) -> Result<(DcfKey<G>, DcfKey<G>)> {
-        self.keygen_from(alpha, beta, &mut StdRng::from_os_rng())
+        self.keygen_from(alpha.view_bits::<Msb0>(), beta, &mut StdRng::from_os_rng())
     }
 
     /// Eval(b, k_b, x) → y_b --- Evaluate the function at x using party-b's key, returning their
     /// output share y_b. The output shares y₀ and y₁ satisfy y₀ + y₁ = β if x < α and
     /// y₀ + y₁ = 0 if x ≥ α.
     fn eval(&self, b: u8, k_b: DcfKey<G>, x: impl BitViewSized) -> Result<G> {
+        self.eval_bits(b, k_b, x.view_bits::<Msb0>())
+    }
+}
+
+impl Dcf {
+    /// [`Fss::eval`] on an input of any bit length.
+    pub fn eval_bits<G: Group, T: BitStore>(
+        &self,
+        b: u8,
+        k_b: DcfKey<G>,
+        x: &BitSlice<T, Msb0>,
+    ) -> Result<G> {
         // 1. Parse k_b = (k_b′ , {VCWᵢ}ᵢ∈[1,n]).  Let V_b⁰ := 0 ∈ G.
         let DcfKey { dpf_key, vcws } = k_b;
 
@@ -113,7 +130,9 @@ impl<G: Group> Fss<G> for Dcf {
         };
 
         // 2. Run y_b′ := DPF.Eval(b, k_b′, x)
-        let y_b = self.dpf.eval_with(b, dpf_key, x, dcf_eval_iter_fn)?;
+        let y_b = self
+            .dpf
+            .eval_with(b, dpf_key, x, dcf_eval_iter_fn)?;
 
         // 6. Return y_b := y_b′ + V_bₙ.
         Ok(y_b.wrapping_add(&v_i_b_prev))
@@ -122,14 +141,14 @@ impl<G: Group> Fss<G> for Dcf {
 
 impl Dcf {
     /// Like [`Fss::keygen`], drawing the key randomness from `rng`.
-    pub fn keygen_from<G: Group>(
+    pub fn keygen_from<G: Group, T: BitStore>(
         &self,
-        alpha: impl BitViewSized,
+        alpha: &BitSlice<T, Msb0>,
         beta: G,
         rng: &mut (impl RngCore + CryptoRng),
     ) -> Result<(DcfKey<G>, DcfKey<G>)> {
         // 1. Parse α = α₁…αₙ ∈ {0,1}ⁿ and β ∈ G.
-        let alpha_bits = alpha.view_bits::<Msb0>();
+        let alpha_bits = alpha;
         let alpha_n: Choice = (*alpha_bits
             .last()
             .ok_or_else(|| "alpha cannot be empty".to_string())?
@@ -185,15 +204,169 @@ impl Dcf {
     }
 }
 
+impl Dcf {
+    /// Evaluates party b's keys, key j at the low `n` bits of xs[j], level by level over chunks
+    /// of keys so that the fixed-key AES calls are pipelined. Same output as [`Fss::eval`].
+    pub fn eval_many<G: Group>(&self, b: u8, keys: &[DcfKey<G>], xs: &[u64], n: usize) -> Vec<G> {
+        const C: usize = 32;
+        let h = AesHash::new(&self.dpf.session_id.0);
+        let sign = |g: G| if b == 1 { g.wrapping_neg() } else { g };
+        let bit = |x: u64, i: usize| (x >> (n - 1 - i)) & 1 == 1;
+        let two = Block::from(2u128);
+        let mut out = Vec::with_capacity(keys.len());
+        let mut buf = [Block::default(); 2 * C];
+        for (keys, xs) in keys.chunks(C).zip(xs.chunks(C)) {
+            let k = keys.len();
+            let mut st: Vec<Block> = keys.iter().map(|k| k.dpf_key.st_0).collect();
+            let mut acc = [G::zero(); C];
+            for i in 0..n {
+                let last = i == n - 1;
+                for j in 0..k {
+                    buf[j] = st[j] ^ &two;
+                    buf[C + j] = if last {
+                        st[j] ^ &Block::from(bit(xs[j], i) as u128)
+                    } else {
+                        st[j]
+                    };
+                }
+                h.h_ccr_many(&mut buf[..k]);
+                h.h_ccr_many(&mut buf[C..C + k]);
+                let wide = size_of::<G>() > LAMBDA_BYTES;
+                let v: Vec<G> = if wide { uniform_many(&buf[..k]) } else { vec![] };
+                for j in 0..k {
+                    let key = &keys[j];
+                    let t = st[j].lsb() == 1;
+                    let vj = if wide { v[j] } else { G::from_uniform_bytes(buf[j].as_ref()) };
+                    let vj = if t { vj.wrapping_add(&key.vcws[i]) } else { vj };
+                    acc[j] = acc[j].wrapping_add(&sign(vj));
+                    let hs = buf[C + j];
+                    st[j] = if last {
+                        let CwLast { hcw, lcw0, lcw1 } = key.dpf_key.cw_n;
+                        let lcw = if bit(xs[j], i) { lcw1 } else { lcw0 };
+                        if t { hs ^ &Block::from_high_low(hcw, lcw) } else { hs }
+                    } else {
+                        let s = if bit(xs[j], i) { hs ^ &st[j] } else { hs };
+                        if t { s ^ &key.dpf_key.cws[i] } else { s }
+                    };
+                }
+            }
+            let y: Vec<G> = uniform_many(&st);
+            out.extend((0..k).map(|j| {
+                let yj = if st[j].lsb() == 1 {
+                    y[j].wrapping_add(&keys[j].dpf_key.cw_last)
+                } else {
+                    y[j]
+                };
+                sign(yj).wrapping_add(&acc[j])
+            }));
+        }
+        out
+    }
+}
+
+impl Dcf {
+    /// Key pairs for f(x) = beta[j] if x < alphas[j] on the low `n` bits, level by level over
+    /// chunks of keys, with the same keys as [`Dcf::keygen_from`] for the same randomness use.
+    pub fn keygen_many<G: Group>(
+        &self,
+        alphas: &[u64],
+        betas: &[G],
+        n: usize,
+        rng: &mut (impl RngCore + CryptoRng),
+    ) -> Vec<(DcfKey<G>, DcfKey<G>)> {
+        const C: usize = 16;
+        let h = AesHash::new(&self.dpf.session_id.0);
+        let bit = |x: u64, i: usize| (x >> (n - 1 - i)) & 1 == 1;
+        let (two, one) = (Block::from(2u128), Block::from(1u128));
+        let u = |b: &Block| G::from_uniform_bytes(b.as_ref());
+        let mut out = Vec::with_capacity(alphas.len());
+        for (alphas, betas) in alphas.chunks(C).zip(betas.chunks(C)) {
+            let k = alphas.len();
+            let mut delta: Vec<Block> = (0..k).map(|_| Block::random(rng)).collect();
+            delta.iter_mut().for_each(|d| d[0] |= 1);
+            let seeds: Vec<Block> = (0..k).map(|_| Block::random(rng)).collect();
+            let (mut s0, mut s1): (Vec<Block>, Vec<Block>) =
+                (seeds.clone(), (0..k).map(|j| seeds[j] ^ &delta[j]).collect());
+            let mut cws = vec![Vec::with_capacity(n - 1); k];
+            let mut vcws = vec![Vec::with_capacity(n); k];
+            let mut buf = [Block::default(); 4 * C];
+            for i in 0..n {
+                let last = i == n - 1;
+                for j in 0..k {
+                    buf[j] = s0[j] ^ &two;
+                    buf[C + j] = s1[j] ^ &two;
+                    buf[2 * C + j] = s0[j];
+                    buf[3 * C + j] = s1[j];
+                }
+                for q in 0..4 {
+                    h.h_ccr_many(&mut buf[q * C..q * C + k]);
+                }
+                for j in 0..k {
+                    // VCW_i = (-1)^t1 (v1 - v0 + (alpha_i - alpha_{i-1}) beta)
+                    let (ai, ap) = (bit(alphas[j], i), i > 0 && bit(alphas[j], i - 1));
+                    let bi = match (ai, ap) {
+                        (true, false) => betas[j],
+                        (false, true) => betas[j].wrapping_neg(),
+                        _ => G::zero(),
+                    };
+                    let vcw = u(&buf[C + j]).wrapping_sub(&u(&buf[j])).wrapping_add(&bi);
+                    vcws[j].push(if s1[j].lsb() == 1 { vcw.wrapping_neg() } else { vcw });
+                    let (t0, t1) = (s0[j].lsb() == 1, s1[j].lsb() == 1);
+                    if last {
+                        let (h00, l00) = buf[2 * C + j].into_high_low();
+                        let (h01, l01) = buf[3 * C + j].into_high_low();
+                        let (h10, l10) = h.h_ccr(s0[j] ^ &one).into_high_low();
+                        let (h11, l11) = h.h_ccr(s1[j] ^ &one).into_high_low();
+                        let an = ai as u8;
+                        let hcw = if ai { h00 ^ &h01 } else { h10 ^ &h11 };
+                        let (lcw0, lcw1) = (l00 ^ l01 ^ (1 - an), l10 ^ l11 ^ an);
+                        let cw = Block::from_high_low(hcw, if ai { lcw1 } else { lcw0 });
+                        let pick = |hh: (Block, u8), hl: (Block, u8), t: bool| {
+                            let s = Block::from_high_low(if ai { hl.0 } else { hh.0 }, if ai { hl.1 } else { hh.1 });
+                            if t { s ^ &cw } else { s }
+                        };
+                        s0[j] = pick((h00, l00), (h10, l10), t0);
+                        s1[j] = pick((h01, l01), (h11, l11), t1);
+                        let beta_dpf = if ai { betas[j].wrapping_neg() } else { G::zero() };
+                        let cl = u(&s1[j]).wrapping_sub(&u(&s0[j])).wrapping_add(&beta_dpf);
+                        let cw_last = if s1[j].lsb() == 1 { cl.wrapping_neg() } else { cl };
+                        let dpf = |st_0| DpfKey {
+                            st_0,
+                            cws: cws[j].clone(),
+                            cw_n: CwLast { hcw, lcw0, lcw1 },
+                            cw_last,
+                        };
+                        out.push((
+                            DcfKey { dpf_key: dpf(seeds[j]), vcws: vcws[j].clone() },
+                            DcfKey { dpf_key: dpf(seeds[j] ^ &delta[j]), vcws: vcws[j].clone() },
+                        ));
+                    } else {
+                        let (h0, h1) = (buf[2 * C + j], buf[3 * C + j]);
+                        let cw = if ai { h0 ^ &h1 } else { h0 ^ &h1 ^ &delta[j] };
+                        let step = |hs: Block, s: Block, t: bool| {
+                            let s = if ai { hs ^ &s } else { hs };
+                            if t { s ^ &cw } else { s }
+                        };
+                        s0[j] = step(h0, s0[j], t0);
+                        s1[j] = step(h1, s1[j], t1);
+                        cws[j].push(cw);
+                    }
+                }
+            }
+        }
+        out
+    }
+}
+
 impl<G: Group> Fss<G> for Dpf {
     type Key = DpfKey<G>;
 
     fn keygen(&self, alpha: impl BitViewSized, beta: G) -> Result<(Self::Key, Self::Key)> {
-        self.keygen_from(alpha, beta, &mut StdRng::from_os_rng())
+        self.keygen_from(alpha.view_bits::<Msb0>(), beta, &mut StdRng::from_os_rng())
     }
 
     fn eval(&self, b: u8, key: Self::Key, x: impl BitViewSized) -> Result<G> {
-        self.eval_with(b, key, x, |_, _| Ok(()))
+        self.eval_with(b, key, x.view_bits::<Msb0>(), |_, _| Ok(()))
     }
 }
 
@@ -218,9 +391,9 @@ impl Dpf {
     }
 
     /// Like [`Fss::keygen`], drawing the key randomness from `rng`.
-    pub fn keygen_from<G: Group>(
+    pub fn keygen_from<G: Group, T: BitStore>(
         &self,
-        alpha: impl BitViewSized,
+        alpha: &BitSlice<T, Msb0>,
         beta: G,
         rng: &mut (impl RngCore + CryptoRng),
     ) -> Result<DpfKeys<G>> {
@@ -228,9 +401,9 @@ impl Dpf {
         Ok(keys)
     }
 
-    pub(crate) fn keygen_with<G: Group>(
+    pub(crate) fn keygen_with<G: Group, T: BitStore>(
         &self,
-        alpha: impl BitViewSized,
+        alpha: &BitSlice<T, Msb0>,
         beta: G,
         mut dcf_keygen_iter_fn: impl FnMut(Block, Block, u8, &AesHash) -> G,
         rng: &mut (impl RngCore + CryptoRng),
@@ -239,7 +412,7 @@ impl Dpf {
         let hasher = AesHash::new(&self.session_id.0);
 
         // 1. Parse α = α₁…αₙ ∈ {0,1}ⁿ and β ∈ G
-        let mut alpha_bits = alpha.view_bits::<Msb0>().into_iter();
+        let mut alpha_bits = alpha.iter();
         let n = alpha_bits.len();
 
         // 2. Sample Δ ← {0,1}^λ such that lsb(Δ) = 1
@@ -358,11 +531,11 @@ impl Dpf {
         Ok(((k0, k1), vcws))
     }
 
-    fn eval_with<G: Group>(
+    fn eval_with<G: Group, T: BitStore>(
         &self,
         b: u8,
         k_b: DpfKey<G>,
-        x: impl BitViewSized,
+        x: &BitSlice<T, Msb0>,
         mut dcf_eval_iter_fn: impl FnMut(Block, &AesHash) -> Result<()>,
     ) -> Result<G> {
         if b > 1 {
@@ -380,7 +553,7 @@ impl Dpf {
             cw_n: CwLast { hcw, lcw0, lcw1 },
             cw_last,
         } = k_b;
-        let mut x_bits = x.view_bits::<Msb0>().into_iter();
+        let mut x_bits = x.iter();
         let (n, dpf_key_len) = (x_bits.len(), cws.len() + 1);
         if n != dpf_key_len {
             return Err(format!("input length ({n}) != key length ({dpf_key_len})"));
@@ -435,6 +608,41 @@ mod tests {
     use core::panic;
 
     use super::*;
+
+    #[test]
+    fn eval_many_matches_eval_at_any_width() {
+        use bitvec::view::BitView;
+        use num_traits::{ConstZero, WrappingAdd};
+
+        use crate::ring::{P4x128, Payload};
+        let dcf = Dcf::new(Block::from(3u128));
+        let mut rng = StdRng::seed_from_u64(9);
+        for n in [1usize, 5, 40, 64] {
+            let mask = if n == 64 { u64::MAX } else { (1 << n) - 1 };
+            let alphas = [0u64, 1, 0x5555_5555_5555_5555 & mask, mask];
+            let beta = P4x128::from_slice(&[1, 2, 3, 4]);
+            let mut keys: Vec<_> = alphas
+                .iter()
+                .map(|a| dcf.keygen_from(&a.view_bits::<Msb0>()[64 - n..], beta, &mut rng).unwrap())
+                .collect();
+            keys.extend(dcf.keygen_many(&alphas, &[beta; 4], n, &mut rng));
+            let alphas = [alphas, alphas].concat();
+            let xs: Vec<u64> = alphas.iter().map(|&a| u64::wrapping_add(a, n as u64) & mask).collect();
+            let y: Vec<Vec<P4x128>> = (0..2u8)
+                .map(|b| {
+                    let ks: Vec<_> = keys.iter().map(|k| if b == 0 { k.0.clone() } else { k.1.clone() }).collect();
+                    dcf.eval_many(b, &ks, &xs, n)
+                })
+                .collect();
+            for j in 0..alphas.len() {
+                let x = &xs[j].view_bits::<Msb0>()[64 - n..];
+                assert_eq!(y[0][j], dcf.eval_bits(0, keys[j].0.clone(), x).unwrap());
+                let sum = y[0][j].wrapping_add(&y[1][j]);
+                let want = if xs[j] < alphas[j] { beta } else { P4x128::ZERO };
+                assert_eq!(sum, want, "n={n} j={j}");
+            }
+        }
+    }
 
     #[test]
     fn dcf_basic_i32() {

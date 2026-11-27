@@ -44,6 +44,13 @@ impl AesHash {
         res
     }
 
+    /// [`Self::h_ccr`] of every block, in place, with pipelined AES.
+    pub fn h_ccr_many(&self, xs: &mut [Block]) {
+        for x in xs {
+            *x = self.h_ccr(*x);
+        }
+    }
+
     /// Compute a Tweakable Circular Correlation Robust hash from
     /// Guo et al. "Efficient and Secure Multiparty Computation
     /// from Fixed-Key Ciphers"

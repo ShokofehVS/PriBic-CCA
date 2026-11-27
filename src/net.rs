@@ -163,8 +163,13 @@ impl Net {
         self.labels[self.label].1.rounds += 1;
     }
 
+    /// Sends payload to server `to`; an empty payload stands for no message and costs nothing.
     pub fn send(&mut self, to: usize, payload: &[u8]) {
         self.tick();
+        if payload.is_empty() {
+            self.links[to].as_mut().unwrap().send(vec![0; HDR]);
+            return;
+        }
         let bits = 8.0 * payload.len() as f64;
         let mut m = Vec::with_capacity(HDR + payload.len());
         for (k, n) in NETS.iter().enumerate() {

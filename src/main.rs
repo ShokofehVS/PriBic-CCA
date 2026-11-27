@@ -1,9 +1,10 @@
 //! Runs secure CCA on an integer matrix and writes the biclusters and costs as JSON.
 //!
 //! pribic --data FILE --out FILE [--k 100] [--delta 300/1] [--omega 6/5] [--min-cols 100]
-//!        [--seed 0] [--malicious] [--real lan|wan] [--party D --port BASE]
+//!        [--range R] [--seed 0] [--malicious] [--real lan|wan] [--party D --port BASE]
 //!
-//! FILE holds "M N" followed by the M*N entries, row-major. Without --party, the three servers
+//! FILE holds "M N" followed by the M*N entries, row-major. R is the public bound on the
+//! range of the entries, rounded up to a power of two (default: from the data). Without --party, the three servers
 //! and the dealer run as threads of this process. With --party D, this process is server D and
 //! connects over TCP to the servers listening on ports BASE, BASE+1 and BASE+2; each process runs
 //! an identical seeded dealer and keeps only its own material.
@@ -79,7 +80,7 @@ fn server_json(o: &Output, k: usize) -> Value {
            "dealer_wait": s.dealer_wait, "wall": s.wall})
 }
 
-fn go<M: Mode>(args: &[String], prm: Params, data: Vec<i64>, seed: u64) -> Value {
+fn go<M: Mode>(args: &[String], prm: Params, data: Vec<i64>, (lo, hi): (i64, i64), seed: u64) -> Value {
     let real = arg(args, "--real").map(|n| {
         NETS.iter()
             .position(|c| c.name == n)
@@ -87,7 +88,7 @@ fn go<M: Mode>(args: &[String], prm: Params, data: Vec<i64>, seed: u64) -> Value
     });
     let outs: Vec<Option<Output>> = match arg(args, "--party") {
         None => {
-            let (res, _) = local::<M, _>(seed, data, prm.lo, prm.hi, None, |p| {
+            let (res, _) = local::<M, _>(seed, data, lo, hi, None, |p| {
                 p.net.real = real;
                 run(p, &prm)
             });
@@ -103,7 +104,7 @@ fn go<M: Mode>(args: &[String], prm: Params, data: Vec<i64>, seed: u64) -> Value
             let stats = Arc::new(Mutex::new(DealerStats::default()));
             let mut outs: [Option<_>; 3] = [None, None, None];
             outs[d] = Some(tx);
-            let dealer = Dealer::<M>::new(seed, data, prm.lo, prm.hi, outs, stats.clone());
+            let dealer = Dealer::<M>::new(seed, data, lo, hi, outs, stats.clone());
             let dh = std::thread::spawn(move || dealer.run(req_rx));
             let mut p = Party::<M>::new(
                 d,
@@ -136,7 +137,7 @@ fn go<M: Mode>(args: &[String], prm: Params, data: Vec<i64>, seed: u64) -> Value
         .collect();
     json!({
         "params": {"k": prm.k, "delta": [prm.delta.0, prm.delta.1], "omega": [prm.omega.0, prm.omega.1],
-                   "min_cols": prm.min_cols, "shape": [prm.m, prm.n], "lo": prm.lo, "hi": prm.hi,
+                   "min_cols": prm.min_cols, "shape": [prm.m, prm.n], "lo": lo, "hi": hi, "range": prm.range,
                    "malicious": M::MAL, "seed": seed, "real": arg(args, "--real"), "party": arg(args, "--party")},
         "bound_bits": prm.bound_bits(),
         "networks": NETS.iter().map(|n| json!({"name": n.name, "bandwidth": n.bw, "delay": n.delay})).collect::<Vec<_>>(),
@@ -162,14 +163,13 @@ fn main() {
         min_cols: arg(&args, "--min-cols").map_or(100, |x| x.parse().unwrap()),
         m,
         n,
-        lo,
-        hi,
+        range: arg(&args, "--range").map_or((hi - lo).max(1) as u64, |x| x.parse().unwrap()).next_power_of_two() as i64,
     };
     let seed = arg(&args, "--seed").map_or(0, |x| x.parse().unwrap());
     let out = if args.iter().any(|a| a == "--malicious") {
-        go::<Mal>(&args, prm, data, seed)
+        go::<Mal>(&args, prm, data, (lo, hi), seed)
     } else {
-        go::<Semi>(&args, prm, data, seed)
+        go::<Semi>(&args, prm, data, (lo, hi), seed)
     };
     std::fs::write(
         arg(&args, "--out").expect("--out FILE"),

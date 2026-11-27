@@ -22,19 +22,30 @@ pub struct Params {
     pub min_cols: usize,
     pub m: usize,
     pub n: usize,
-    pub lo: i64,
-    pub hi: i64,
+    /// Public bound on a_max - a_min declared by the data owner.
+    pub range: i64,
 }
 
 impl Params {
-    /// log2 of the largest compared value (Lemma 2); must be below 63.
-    pub fn bound_bits(&self) -> f64 {
-        let w = ((self.m * self.n) as f64 * (self.hi - self.lo) as f64).powi(2);
+    /// log2 of the largest compared value for an m x n bicluster (Lemma 2).
+    pub fn bound_bits_at(&self, m: usize, n: usize) -> f64 {
+        let w = ((m * n) as f64 * self.range as f64).powi(2);
         let (d, o) = (self.delta, self.omega);
-        let mn2 = ((self.m * self.n) as f64).powi(2);
+        let mn2 = ((m * n) as f64).powi(2);
         ((o.0 + o.1) as f64 * w)
             .max(d.0 as f64 * mn2 + d.1 as f64 * w)
+            .max(1.0)
             .log2()
+    }
+
+    /// log2 of the largest compared value on the whole matrix; must be below 63.
+    pub fn bound_bits(&self) -> f64 {
+        self.bound_bits_at(self.m, self.n)
+    }
+
+    /// Bits of the comparisons on an m x n bicluster: values lie in (-2^(k-1), 2^(k-1)).
+    fn width(&self, m: usize, n: usize) -> usize {
+        (self.bound_bits_at(m, n).floor() as usize + 2).min(64)
     }
 }
 
@@ -63,16 +74,52 @@ struct Cca<'a, M: Mode> {
     prm: &'a Params,
 }
 
+/// The products and local sums of SS, RS_i (i in rset) and CS_j (j in cset) over a bicluster.
+struct Terms<R> {
+    muls: Vec<(Sh<R>, Sh<R>, Kind)>,
+    q: Sh<R>,
+    qr: Option<Sh<R>>,
+    qc: Option<Sh<R>>,
+    m: i64,
+    n: i64,
+}
+
+impl<R: Ring> Terms<R> {
+    fn reqs(&self) -> Vec<(&Sh<R>, &Sh<R>, Kind)> {
+        self.muls.iter().map(|(x, y, k)| (x, y, *k)).collect()
+    }
+
+    /// [SS, RS, CS] from the products p.
+    fn scores(&self, p: &[Sh<R>]) -> [Sh<R>; 3] {
+        let (m, n) = (self.m, self.n);
+        let (ss2, st2, s2) = (&p[0], &p[1], &p[2]);
+        let ss = self.q.scale(m * n).sub(&ss2.scale(m)).sub(&st2.scale(n)).add(s2);
+        let empty = || Sh { v: [vec![], vec![]], t: Default::default() };
+        let rs = self.qr.as_ref().map_or_else(empty, |qr| {
+            qr.scale(m * m * n)
+                .sub(&p[3].scale(2 * m * n))
+                .add(&p[4].scale(2 * m))
+                .add(&st2.scale(n).sub(s2))
+                .sub(&p[5].scale(m * m))
+        });
+        let o = if self.qr.is_some() { 6 } else { 3 };
+        let cs = self.qc.as_ref().map_or_else(empty, |qc| {
+            qc.scale(n * n * m)
+                .sub(&p[o].scale(2 * m * n))
+                .add(&p[o + 1].scale(2 * n))
+                .add(&ss2.scale(m).sub(s2))
+                .sub(&p[o + 2].scale(n * n))
+        });
+        [ss, rs, cs]
+    }
+}
+
 fn ids(mask: &[bool]) -> Vec<usize> {
     mask.iter()
         .enumerate()
         .filter(|(_, b)| **b)
         .map(|(i, _)| i)
         .collect()
-}
-
-fn r<R: Ring>(x: i64) -> R {
-    R::from_i64(x)
 }
 
 impl<M: Mode> Cca<'_, M> {
@@ -90,122 +137,97 @@ impl<M: Mode> Cca<'_, M> {
         }
     }
 
-    /// SS, RS_i for i in rset and CS_j for j in cset, over the bicluster (rows, cols).
-    fn scores(
-        &mut self,
-        rows: &[usize],
-        cols: &[usize],
-        rset: &[usize],
-        cset: &[usize],
-    ) -> [Sh<M::R>; 3] {
-        let (m, n) = (rows.len() as i64, cols.len() as i64);
+    fn terms(&self, rows: &[usize], cols: &[usize], rset: &[usize], cset: &[usize]) -> Terms<M::R> {
         let (a, a2) = (&self.a, &self.a2);
-        let si = a
-            .gather(&self.pos(rows, cols, false))
-            .block_sums(cols.len());
+        let si = a.gather(&self.pos(rows, cols, false)).block_sums(cols.len());
         let tj = a.gather(&self.pos(rows, cols, true)).block_sums(rows.len());
         let s = si.sum();
-        let ar = a.gather(&self.pos(rset, cols, false));
-        let sr = ar.block_sums(cols.len());
-        let ac = a.gather(&self.pos(rows, cset, true));
-        let tc = ac.block_sums(rows.len());
         let mut muls = vec![
-            (&si, &si, Kind::Dot(rows.len())),
-            (&tj, &tj, Kind::Dot(cols.len())),
-            (&s, &s, Kind::Elem),
+            (si.clone(), si.clone(), Kind::Dot(rows.len())),
+            (tj.clone(), tj.clone(), Kind::Dot(cols.len())),
+            (s.clone(), s.clone(), Kind::Elem),
         ];
+        let (mut qr, mut qc) = (None, None);
         if !rset.is_empty() {
+            let ar = a.gather(&self.pos(rset, cols, false));
+            let sr = ar.block_sums(cols.len());
             muls.extend([
-                (&ar, &tj, Kind::Dot(cols.len())),
-                (&sr, &s, Kind::Dot(1)),
-                (&sr, &sr, Kind::Elem),
+                (ar, tj.clone(), Kind::Dot(cols.len())),
+                (sr.clone(), s.clone(), Kind::Dot(1)),
+                (sr.clone(), sr, Kind::Elem),
             ]);
+            qr = Some(a2.gather(&self.pos(rset, cols, false)).block_sums(cols.len()));
         }
         if !cset.is_empty() {
+            let ac = a.gather(&self.pos(rows, cset, true));
+            let tc = ac.block_sums(rows.len());
             muls.extend([
-                (&ac, &si, Kind::Dot(rows.len())),
-                (&tc, &s, Kind::Dot(1)),
-                (&tc, &tc, Kind::Elem),
+                (ac, si, Kind::Dot(rows.len())),
+                (tc.clone(), s, Kind::Dot(1)),
+                (tc.clone(), tc, Kind::Elem),
             ]);
+            qc = Some(a2.gather(&self.pos(rows, cset, true)).block_sums(rows.len()));
         }
-        let (_, p) = self.p.round(&[], &muls);
-        let (ss2, st2, s2) = (&p[0], &p[1], &p[2]);
-        let q = a2.gather(&self.pos(rows, cols, false)).sum();
-        let ss = q.scale(m * n).sub(&ss2.scale(m)).sub(&st2.scale(n)).add(s2);
-        let mut rs = self.p.zeros(0);
-        if !rset.is_empty() {
-            let qr = a2
-                .gather(&self.pos(rset, cols, false))
-                .block_sums(cols.len());
-            let c = st2.scale(n).sub(s2);
-            rs = qr
-                .scale(m * m * n)
-                .sub(&p[3].scale(2 * m * n))
-                .add(&p[4].scale(2 * m))
-                .add(&c)
-                .sub(&p[5].scale(m * m));
+        Terms {
+            muls,
+            q: a2.gather(&self.pos(rows, cols, false)).sum(),
+            qr,
+            qc,
+            m: rows.len() as i64,
+            n: cols.len() as i64,
         }
-        let mut cs = self.p.zeros(0);
-        if !cset.is_empty() {
-            let o = if rset.is_empty() { 3 } else { 6 };
-            let qc = a2
-                .gather(&self.pos(rows, cset, true))
-                .block_sums(rows.len());
-            let c = ss2.scale(m).sub(s2);
-            cs = qc
-                .scale(n * n * m)
-                .sub(&p[o].scale(2 * m * n))
-                .add(&p[o + 1].scale(2 * n))
-                .add(&c)
-                .sub(&p[o + 2].scale(n * n));
-        }
-        [ss, rs, cs]
     }
 
-    /// v with [v >= 0] = [H <= delta].
-    fn below(&self, ss: &Sh<M::R>, rows: &[usize], cols: &[usize]) -> Sh<M::R> {
-        let mn = (rows.len() * cols.len()) as i64;
-        let (d1, d2) = self.prm.delta;
-        self.p.add_pub(&ss.scale(-d2), &[r(d1 * mn * mn)])
-    }
-
-    /// v with [v >= 0] = [score > omega H], for scores at scale m^2 n^2.
-    fn above(&self, scores: &Sh<M::R>, ss: &Sh<M::R>) -> Sh<M::R> {
-        let (o1, o2) = self.prm.omega;
-        self.p
-            .add_pub(&scores.scale(o2).sub(&ss.scale(o1)), &[r(-1)])
-    }
-
-    fn bits(&mut self, x: &Sh<M::R>) -> Vec<bool> {
-        self.p.reveal(x, false).iter().map(|&b| b == 1).collect()
-    }
-
-    fn compare(&mut self, x: &Sh<M::R>) -> Sh<M::R> {
-        let e = self.p.zeros(0);
-        self.p.compare(x, &e, &[]).0
+    /// Public sharings c and -1 such that [delta_2 * -SS + c >= 0] = [H <= delta] and
+    /// [omega_2 score - omega_1 SS - 1 >= 0] = [score > omega H], for scores at scale m^2 n^2.
+    fn consts(&self, m: usize, n: usize) -> (Sh<M::R>, Sh<M::R>) {
+        let mn = (m * n) as i64;
+        (
+            self.p.public(&[M::R::from_i64(self.prm.delta.0 * mn * mn)]),
+            self.p.public(&[M::R::from_i64(-1)]),
+        )
     }
 
     fn multiple(&mut self, rows: &mut [bool], cols: &mut [bool]) {
+        let (d2, (o1, o2)) = (self.prm.delta.1, self.prm.omega);
         loop {
             self.p.notify(Req::Iter);
             let (ri, ci) = (ids(rows), ids(cols));
-            let [ss, rs, _] = self.scores(&ri, &ci, &ri, &[]);
-            let b = self.compare(&Sh::cat(&[
-                &self.below(&ss, &ri, &ci),
-                &self.above(&rs, &ss),
-            ]));
-            if self.bits(&b.range(0, 1))[0] {
+            let t = self.terms(&ri, &ci, &ri, &[]);
+            let (c, m1) = self.consts(ri.len(), ci.len());
+            let k = self.prm.width(ri.len(), ci.len());
+            let b = self.p.decide(
+                &t.reqs(),
+                |p| {
+                    let [ss, rs, _] = t.scores(p);
+                    let below = ss.scale(-d2).add(&c);
+                    Sh::cat(&[&below, &rs.scale(o2).sub(&ss.scale(o1)).add(&m1)])
+                },
+                k,
+                true,
+            );
+            if b[0] {
                 return;
             }
             let old = (rows.to_vec(), cols.to_vec());
-            for (i, del) in ri.iter().zip(self.bits(&b.range(1, b.len()))) {
+            for (i, del) in ri.iter().zip(&b[1..]) {
                 rows[*i] &= !del;
             }
             let ri = ids(rows);
             if self.prm.n >= self.prm.min_cols && !ri.is_empty() {
-                let [ss, _, cs] = self.scores(&ri, &ci, &[], &ci);
-                let b = self.compare(&self.above(&cs, &ss));
-                for (j, del) in ci.iter().zip(self.bits(&b)) {
+                let t = self.terms(&ri, &ci, &[], &ci);
+                let (_, m1) = self.consts(ri.len(), ci.len());
+                let k = self.prm.width(ri.len(), ci.len());
+                let b = self.p.decide(
+                    &t.reqs(),
+                    |p| {
+                        let [ss, _, cs] = t.scores(p);
+                        cs.scale(o2).sub(&ss.scale(o1)).add(&m1)
+                    },
+                    k,
+                    false,
+                );
+                for (j, del) in ci.iter().zip(b) {
                     cols[*j] &= !del;
                 }
             }
@@ -217,23 +239,29 @@ impl<M: Mode> Cca<'_, M> {
     }
 
     fn single(&mut self, rows: &mut [bool], cols: &mut [bool]) {
+        let d2 = self.prm.delta.1;
         loop {
             let (ri, ci) = (ids(rows), ids(cols));
             if ri.is_empty() || ci.is_empty() {
                 return;
             }
             self.p.notify(Req::Iter);
-            let [ss, rs, cs] = self.scores(&ri, &ci, &ri, &ci);
-            let stop = self.below(&ss, &ri, &ci);
-            let (bit, idx) = self.p.argmax(&Sh::cat(&[&rs, &cs]), &stop);
-            if self.bits(&bit)[0] {
-                return;
-            }
-            let i = self.p.reveal(&idx, true)[0] as usize;
-            if i < ri.len() {
-                rows[ri[i]] = false;
-            } else {
-                cols[ci[i - ri.len()]] = false;
+            let t = self.terms(&ri, &ci, &ri, &ci);
+            let (c, _) = self.consts(ri.len(), ci.len());
+            let k = self.prm.width(ri.len(), ci.len());
+            let i = self.p.argmax(
+                &t.reqs(),
+                |p| {
+                    let [_, rs, cs] = t.scores(p);
+                    Sh::cat(&[&rs, &cs])
+                },
+                |p| t.scores(p)[0].scale(-d2).add(&c),
+                k,
+            );
+            match i {
+                None => return,
+                Some(i) if i < ri.len() => rows[ri[i]] = false,
+                Some(i) => cols[ci[i - ri.len()]] = false,
             }
         }
     }
@@ -248,18 +276,36 @@ impl<M: Mode> Cca<'_, M> {
             let out: Vec<usize> = (0..cols.len()).filter(|&j| !cols[j]).collect();
             if !out.is_empty() {
                 let (ri, ci) = (ids(rows), ids(cols));
-                let [ss, _, cs] = self.scores(&ri, &ci, &[], &out);
-                let b = self.compare(&ss.sub(&cs));
-                for (j, add) in out.iter().zip(self.bits(&b)) {
+                let t = self.terms(&ri, &ci, &[], &out);
+                let k = self.prm.width(ri.len(), ci.len());
+                let b = self.p.decide(
+                    &t.reqs(),
+                    |p| {
+                        let [ss, _, cs] = t.scores(p);
+                        ss.sub(&cs)
+                    },
+                    k,
+                    false,
+                );
+                for (j, add) in out.iter().zip(b) {
                     cols[*j] |= add;
                 }
             }
             let out: Vec<usize> = (0..rows.len()).filter(|&i| !rows[i]).collect();
             if !out.is_empty() {
                 let (ri, ci) = (ids(rows), ids(cols));
-                let [ss, rs, _] = self.scores(&ri, &ci, &out, &[]);
-                let b = self.compare(&ss.sub(&rs));
-                for (i, add) in out.iter().zip(self.bits(&b)) {
+                let t = self.terms(&ri, &ci, &out, &[]);
+                let k = self.prm.width(ri.len(), ci.len());
+                let b = self.p.decide(
+                    &t.reqs(),
+                    |p| {
+                        let [ss, rs, _] = t.scores(p);
+                        ss.sub(&rs)
+                    },
+                    k,
+                    false,
+                );
+                for (i, add) in out.iter().zip(b) {
                     rows[*i] |= add;
                 }
             }

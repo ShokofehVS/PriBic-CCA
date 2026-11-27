@@ -48,8 +48,7 @@ where
         let bytes = match bytes.len().cmp(&N) {
             std::cmp::Ordering::Equal => bytes.try_into().unwrap(),
             std::cmp::Ordering::Less => {
-                static PRG: OnceLock<AesHash> = OnceLock::new();
-                let prg = PRG.get_or_init(|| AesHash::new(&[0u8; LAMBDA_BYTES]));
+                let prg = prg();
                 let mut seed = Block::default();
                 seed[..bytes.len().min(LAMBDA_BYTES)]
                     .copy_from_slice(&bytes[..bytes.len().min(LAMBDA_BYTES)]);
@@ -74,6 +73,29 @@ where
     }
 }
 
+/// The fixed-key hash that expands short inputs.
+fn prg() -> &'static AesHash {
+    static PRG: OnceLock<AesHash> = OnceLock::new();
+    PRG.get_or_init(|| AesHash::new(&[0u8; LAMBDA_BYTES]))
+}
+
+/// [`Group::from_uniform_bytes`] of every block, expanding all of them with one batch of AES calls.
+pub fn uniform_many<G: Group>(xs: &[Block]) -> Vec<G> {
+    let n = size_of::<G>();
+    if n <= LAMBDA_BYTES {
+        return xs.iter().map(|x| G::from_uniform_bytes(x.as_ref())).collect();
+    }
+    let c = n.div_ceil(LAMBDA_BYTES);
+    let mut buf: Vec<Block> = xs
+        .iter()
+        .flat_map(|x| (0..c).map(move |j| *x ^ &Block::from(j as u128)))
+        .collect();
+    prg().h_ccr_many(&mut buf);
+    buf.chunks(c)
+        .map(|ch| G::from_uniform_bytes(&ch.iter().flat_map(|b| b.0).take(n).collect::<Vec<_>>()))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -84,5 +106,13 @@ mod tests {
         assert_ne!(x >> 64, 0, "upper bytes must not be zero padding");
         assert_eq!(x, <u128 as Group>::from_uniform_bytes(&[7u8; 8]));
         assert_ne!(x, <u128 as Group>::from_uniform_bytes(&[8u8; 8]));
+    }
+
+    #[test]
+    fn batched_expansion_matches() {
+        type P = crate::ring::P4x128;
+        let xs: Vec<Block> = (0..5u128).map(|i| Block::from(i * 0x1234_5678_9abc)).collect();
+        let one: Vec<P> = xs.iter().map(|x| P::from_uniform_bytes(x.as_ref())).collect();
+        assert_eq!(uniform_many::<P>(&xs), one);
     }
 }
