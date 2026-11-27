@@ -9,7 +9,7 @@
 - Scores are exact integers. With m = |I| and n = |J| public, every CCA test is the sign of an integer combination of row sums, column sums and sums of squares, scaled by powers of m and n. No division or truncation is needed, and the output equals plaintext CCA on the integer matrix.
 - Comparisons use one distributed comparison function (DCF) on the masked value. The DCF is the half-tree construction (Guo et al. 2023), evaluated by two servers and lifted back to RSS.
 - Single deletion uses a tournament argmax. Each level selects the winners with a DCF whose payload also carries the mask (as in the ReLU gate of Boyle et al. 2021), so it costs two rounds; the index products travel with the next level's opening. Only the winning index is opened.
-- The malicious variant adds SPDZ2k-style MAC tags over Z_2^128 (s = 64). Every product is computed on values and tags, DCF payloads carry the tag, and openings are checked by redundancy and reduced modulo 2^64. A batched MAC check, with a challenge derived from a seed opened after the checked round, runs before every opening of a decision.
+- The malicious variant adds SPDZ2k-style MAC tags over Z_2^128 (s = 64). Every product is computed on values and tags, DCF payloads carry the tag, and openings are checked by redundancy and reduced modulo 2^64. A batched MAC check, with secret coefficients derived from the pairwise PRF keys, runs before every opening of a decision.
 - Leakage: the servers learn every opened decision (stop bits, removed and added rows and columns, argmax indices), hence the members of each bicluster.
 
 ## Files
