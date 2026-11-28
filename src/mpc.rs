@@ -200,6 +200,8 @@ pub enum Dev {
     FssPoint,
     /// Additive error on its shares in the MAC check.
     Check,
+    /// Additive error on the additive share it sends to prev only.
+    Split,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -276,10 +278,11 @@ pub struct Party<M: Mode> {
     /// Pair-opened components to hash for prev, and received ones whose hash comes from next.
     hs: blake3::Hasher,
     he: blake3::Hasher,
+    hashed: bool,
     dcf: Dcf,
     calls: usize,
     pub tamper: Option<Tamper>,
-    events: [usize; 7],
+    events: [usize; 8],
     /// Opened decision bits and argmax indices.
     pub opened: [u64; 2],
     /// Wall-clock time spent waiting for dealer material.
@@ -307,10 +310,11 @@ impl<M: Mode> Party<M> {
             pending: vec![],
             hs: blake3::Hasher::new(),
             he: blake3::Hasher::new(),
+            hashed: false,
             dcf: dcf_session(seed),
             calls: 0,
             tamper: None,
-            events: [0; 7],
+            events: [0; 8],
             opened: [0; 2],
             dealer_wait: 0.0,
         };
@@ -615,6 +619,7 @@ impl<M: Mode> Party<M> {
     /// holder, next, which hashes its second component for prev.
     fn pair_value(&mut self, e: usize, x: &Sh<M::R>, got: &[u64]) -> Vec<u64> {
         let role = self.role(e);
+        self.hashed = M::MAL;
         if M::MAL && role != 0 {
             self.hs.update(&bytes64(&low(&x.v[1])));
         }
@@ -665,7 +670,9 @@ impl<M: Mode> Party<M> {
         if pair.is_none_or(|e| self.role(e) != 2) {
             let mut s = s.to_vec();
             self.tamper_with(Dev::Check, &mut s, &mut []);
-            w.put(PREV, &s, true);
+            let mut p = s.clone();
+            self.tamper_with(Dev::Split, &mut p, &mut []);
+            w.put(PREV, &p, true);
             w.put(NEXT, &s, true);
         }
     }
@@ -976,9 +983,10 @@ impl<M: Mode> Party<M> {
     /// compared. Then u = sum chi tau + alpha nu - y alpha, which must be zero, is opened with
     /// redundancy, together with the hash of y.
     pub fn check(&mut self) {
-        if !M::MAL || self.pending.is_empty() {
+        if !M::MAL || (self.pending.is_empty() && !self.hashed) {
             return;
         }
+        self.hashed = false;
         let z = Sh::cat(&self.pending.iter().collect::<Vec<_>>());
         self.pending.clear();
         let n = z.len();

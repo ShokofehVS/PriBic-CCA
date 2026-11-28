@@ -148,6 +148,9 @@ fn every_deviation_aborts() {
         (Dev::Check, 0, 0, 1, 0),
         (Dev::Check, 2, 1, 1 << 100, 0),
         (Dev::Check, 1, 1, 1, 0),
+        // different terms of y to the two other servers
+        (Dev::Split, 0, 0, 1, 0),
+        (Dev::Split, 2, 0, 1 << 90, 0),
     ] {
         let tamper = Tamper {
             dev,
